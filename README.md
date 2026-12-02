@@ -102,6 +102,14 @@ Each swing starts at 80 (a perfect 90°/90°) and loses 2 points per degree of "
 
 The result is floored at 20. A player's number is the average of their per-swing scores, so consistency counts. Examples: 90/90 → 80, 100/90 → 77, 90/82 → 79, 104/85 → 68, 110/90 → 51, 90/75 → 71, 110/85 → 41. All the numbers are adjustable under `connection_score` in `config/settings.json`.
 
+## Max EV and Max Distance (Google Sheet)
+
+The **Max EV** and **Max Dist** columns come from the team's batted-ball Google Sheet (columns: date, player, exit velocity, distance). The sheet is published to the web as CSV. Its link is under `batted_balls.url` in `config/settings.json`, and each site rebuild (nightly, or after any upload or settings change) downloads the latest copy to `data/batted_balls.csv`. To refresh right away after editing the sheet, use **Actions → Nightly refresh → Run workflow**. Google can take up to about 5 minutes to update a published sheet.
+
+- **Names** must match `data/roster.csv` (capitalization and extra spaces don't matter). Rows with unknown names are listed in `data/unmatched_batted_balls.csv`.
+- **Filters:** the columns follow the time windows (All time / Last 30 / Last 7 days) and show the best value in that window in both Average and Peak views. The sheet has no environment, so they show "—" when an environment is selected.
+- **Privacy:** anyone with the published link can read the sheet. Only keep data in it that's fine to be public, the same as the site.
+
 ## Security and cost
 
 - **Cost: $0.** The repo is public, so GitHub Actions minutes and GitHub Pages hosting are free. The site is static files with no server, database, API keys or paid services. The nightly job takes about 30 seconds.

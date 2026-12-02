@@ -22,7 +22,7 @@ import math
 import re
 import sys
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from statistics import mean
 from zoneinfo import ZoneInfo
@@ -75,6 +75,7 @@ def find_col(headers: list[str], aliases: list[str]) -> str | None:
 DATE_FORMATS = [
     "%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d",
     "%m/%d/%Y %I:%M:%S %p", "%m/%d/%Y %I:%M %p", "%m/%d/%Y %H:%M:%S", "%m/%d/%Y %H:%M", "%m/%d/%Y",
+    "%m/%d/%y", "%Y/%m/%d", "%b %d, %Y", "%B %d, %Y", "%d-%b-%Y", "%d %b %Y", "%a, %b %d, %Y", "%A, %B %d, %Y",
 ]
 
 
@@ -127,8 +128,9 @@ def read_export(path: Path, cfg: dict) -> list[dict]:
         if not c["date"]:
             raise SystemExit(f"{path.name}: no date column. Headers: {headers}\n"
                              "Add the header to columns.date in config/settings.json.")
-        metric_cols = {m["key"]: find_col(headers, m["columns"]) for m in cfg["metrics"] if not m.get("derived")}
-        missing = [m["label"] for m in cfg["metrics"] if not m.get("derived") and not metric_cols[m["key"]]]
+        own = [m for m in cfg["metrics"] if not m.get("derived") and not m.get("source")]
+        metric_cols = {m["key"]: find_col(headers, m["columns"]) for m in own}
+        missing = [m["label"] for m in own if not metric_cols[m["key"]]]
         if missing:
             log(f"  {path.name}: not in this file: {', '.join(missing)}")
         known = {v for v in c.values() if v} | {v for v in metric_cols.values() if v}
@@ -282,6 +284,91 @@ def match_roster(swings: dict[str, dict], roster: list[dict], roster_only: bool)
     return mapping
 
 
+# --------------------------------------------------------------------------- batted balls (Google Sheet)
+
+BATTED = ROOT / "data" / "batted_balls.csv"
+UNMATCHED_BB = ROOT / "data" / "unmatched_batted_balls.csv"
+BB_KEYS = {"exit_velo": "max_ev", "distance": "max_dist"}
+
+
+def load_batted_balls(cfg: dict, roster: list[dict]) -> tuple[dict[int, list[dict]], dict[int, dict]]:
+    """Rows of the batted-ball sheet grouped by roster row: {id(row): [{date, max_ev, max_dist}]}.
+    Names are matched to the roster by spelling (case/spacing ignored)."""
+    if not BATTED.exists():
+        return {}, {}
+    cols_cfg = cfg.get("batted_balls", {}).get("columns", {})
+    with BATTED.open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        headers = reader.fieldnames or []
+        c = {k: find_col(headers, v) for k, v in cols_cfg.items()}
+        if not (c.get("player") or (c.get("first_name") and c.get("last_name"))) or not c.get("date"):
+            log(f"Batted-ball sheet: can't find player/date columns in {headers}; "
+                "add the header names to batted_balls.columns in config/settings.json.")
+            return {}, {}
+        if not (c.get("exit_velo") or c.get("distance")):
+            log(f"Batted-ball sheet: no exit velocity or distance column in {headers}.")
+            return {}, {}
+        by_name = {norm_name(r.get("name", "")): r for r in roster}
+        out: dict[int, list[dict]] = defaultdict(list)
+        rows_of: dict[int, dict] = {}
+        unmatched: dict[str, int] = defaultdict(int)
+        skipped = 0
+        for r in reader:
+            name = clean_name(r.get(c["player"], "")) if c.get("player") else \
+                clean_name(f"{r.get(c['first_name'], '')} {r.get(c['last_name'], '')}")
+            dt = parse_dt(r.get(c["date"], ""))
+            vals = {BB_KEYS[k]: parse_num(r.get(c[k])) if c.get(k) else None for k in BB_KEYS}
+            if not name or not dt or all(v is None for v in vals.values()):
+                skipped += 1
+                continue
+            row = by_name.get(norm_name(name))
+            if row is None:
+                unmatched[name] += 1
+                continue
+            if (row.get("active") or "yes").lower() in INACTIVE:
+                continue
+            out[id(row)].append({"date": dt.date().isoformat(), **vals})
+            rows_of[id(row)] = row
+    n = sum(len(v) for v in out.values())
+    log(f"Batted-ball sheet: {n} batted balls for {len(out)} players"
+        + (f", {skipped} incomplete rows skipped" if skipped else "")
+        + (f"; not on roster: {', '.join(f'{k} ({v})' for k, v in unmatched.items())}" if unmatched else ""))
+    if unmatched:
+        with UNMATCHED_BB.open("w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow(["name", "batted_balls"])
+            w.writerows(sorted(unmatched.items(), key=lambda kv: norm_name(kv[0])))
+    elif UNMATCHED_BB.exists():
+        UNMATCHED_BB.unlink()
+    return out, rows_of
+
+
+def add_batted_balls(stats_all: dict, bb: list[dict], cutoffs: dict) -> None:
+    """Put each window's max EV / max distance into stats["all"][window] (avg and peak both = max)."""
+    for win, cut in {"overall": None, **cutoffs}.items():
+        sub = [b for b in bb if cut is None or b["date"] >= cut]
+        if not sub:
+            continue
+        summ = stats_all.get(win) or {"n": 0, "last": None, "avg": {}, "peak": {}}
+        for k in BB_KEYS.values():
+            vals = [b[k] for b in sub if b[k] is not None]
+            if vals:
+                summ["avg"][k] = summ["peak"][k] = round(max(vals), 2)
+        summ["bb"] = len(sub)
+        stats_all[win] = summ
+
+
+def weekly_batted_balls(bb: list[dict]) -> dict:
+    buckets: dict[str, list[dict]] = defaultdict(list)
+    for b in bb:
+        d = date.fromisoformat(b["date"])
+        buckets[(d - timedelta(days=d.weekday())).isoformat()].append(b)
+    weeks = sorted(buckets)
+    return {"weeks": weeks, "n": [len(buckets[w]) for w in weeks],
+            "m": {k: [max((b[k] for b in buckets[w] if b[k] is not None), default=None) for w in weeks]
+                  for k in BB_KEYS.values()}}
+
+
 # --------------------------------------------------------------------------- stats
 
 def connection_score(ec: float | None, ci: float | None, p: dict) -> float | None:
@@ -354,6 +441,8 @@ def weekly(swings: list[dict], metrics: list[dict]) -> dict:
     weeks = sorted(buckets)
     res = {"weeks": weeks, "n": [len(buckets[w]) for w in weeks], "m": {}}
     for m in metrics:
+        if m.get("source"):
+            continue
         series = []
         for w in weeks:
             vals = [s[m["key"]] for s in buckets[w] if s.get(m["key"]) is not None]
@@ -368,11 +457,16 @@ def main() -> None:
     cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
     metrics_cfg = cfg["metrics"]
     metric_keys = [m["key"] for m in metrics_cfg]
-    raw_keys = [m["key"] for m in metrics_cfg if not m.get("derived")]
+    raw_keys = [m["key"] for m in metrics_cfg if not m.get("derived") and not m.get("source")]
 
     # Raw exports belong in data/inbox/, but also accept ones dropped straight into data/
-    known = {ROSTER.name, SWINGS.name, UNMATCHED.name}
-    stray = [p for p in ROSTER.parent.glob("*.csv") if p.name not in known]
+    known = {ROSTER.name, SWINGS.name, UNMATCHED.name, BATTED.name, UNMATCHED_BB.name}
+
+    def looks_like_blast_export(path: Path) -> bool:
+        with path.open(encoding="utf-8-sig", errors="replace") as f:
+            return "captureid" in f.readline().lower()
+
+    stray = [p for p in ROSTER.parent.glob("*.csv") if p.name not in known and looks_like_blast_export(p)]
     inbox_files = sorted(INBOX.glob("*.csv")) + sorted(stray)
     replace = cfg.get("history_mode") == "replace" and inbox_files
     swings = {} if replace else load_swings()
@@ -436,8 +530,12 @@ def main() -> None:
     if filters:
         log(f"Swing filters {filters}: {filtered_out} swing(s) left out of the stats")
 
+    bb_by, bb_rows = load_batted_balls(cfg, roster)
     present = [m for m in metrics_cfg
-               if any(s.get(m["key"]) is not None for lst in groups.values() for s in lst)]
+               if any(s.get(m["key"]) is not None for lst in groups.values() for s in lst)
+               or (m.get("source") == "batted_balls"
+                   and any(b.get(m["key"]) is not None for lst in bb_by.values() for b in lst))]
+    row_of.update(bb_rows)
     peak_method = cfg.get("peak_method", "max")
 
     env_counts: dict[str, int] = defaultdict(int)
@@ -446,7 +544,8 @@ def main() -> None:
             env_counts[s["env"]] += 1
 
     players, used = [], set()
-    for rid, lst in groups.items():
+    for rid in list(groups) + [r for r in bb_by if r not in groups]:
+        lst = groups.get(rid, [])
         row = row_of[rid]
         pid = slugify(row["name"]) or "player"
         while pid in used:
@@ -463,6 +562,9 @@ def main() -> None:
             "stats": {env: window_stats(sub, present, peak_method, cutoffs) for env, sub in by_env(lst).items()},
             "trend": {env: weekly(sub, present) for env, sub in by_env(lst).items()},
         })
+        if rid in bb_by:
+            add_batted_balls(players[-1]["stats"]["all"], bb_by[rid], cutoffs)
+            players[-1]["trend_bb"] = weekly_batted_balls(bb_by[rid])
     players.sort(key=lambda p: norm_name(p["name"]))
 
     out = {
@@ -477,7 +579,8 @@ def main() -> None:
                    + [{"key": f"d{d}", "label": f"Last {d} days", "days": d} for d in window_days],
         "min_swings": int(cfg.get("min_swings", 10)),
         "peak_method": peak_method,
-        "metrics": [{k: m[k] for k in ("key", "label", "short", "unit", "direction", "decimals", "note") if k in m} for m in present],
+        "metrics": [{k: m[k] for k in ("key", "label", "short", "unit", "direction", "decimals", "note", "source") if k in m}
+                    for m in present],
         "grad_classes": sorted({p["grad"] for p in players if p["grad"]}),
         "weight_classes": [c["name"] for c in cfg.get("weight_classes", [])
                            if any(p["wclass"] == c["name"] for p in players)],

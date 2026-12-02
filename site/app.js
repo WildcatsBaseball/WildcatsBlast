@@ -43,6 +43,8 @@
   const fmtDate = (iso, opts) => iso ? new Date(iso.length === 10 ? iso + "T12:00:00" : iso)
       .toLocaleDateString(undefined, opts || { month: "short", day: "numeric", year: "numeric" }) : "—";
   const statsOf = (p, win = S.win, env = S.env) => (p.stats[env] || {})[win] || null;
+  const isLow = (st) => st.n < D.min_swings && !st.bb;
+  const fromSheet = (m) => m.source === "batted_balls";
   const ranked = (m) => m.direction !== "none";
   const winLabel = () => (D.windows.find((w) => w.key === S.win) || D.windows[0]).label.toLowerCase();
   const winOpts = () => D.windows.map((w) => [w.key, w.label]);
@@ -141,7 +143,7 @@
 
     const inGroup = D.players.filter((p) => statsOf(p)
       && (!S.grad || String(p.grad) === S.grad) && (!S.wclass || p.wclass === S.wclass));
-    const qualified = inGroup.filter((p) => statsOf(p).n >= D.min_swings);
+    const qualified = inGroup.filter((p) => !isLow(statsOf(p)));
 
     // percentile pools from qualified players in the current filter group
     const pools = {};
@@ -158,11 +160,11 @@
       order.forEach((p, i) => { const v = statsOf(p)[st][sm.key]; if (v !== prev) r = i + 1; prev = v; rankOf.set(p.id, r); });
     }
 
-    let rows = inGroup.filter((p) => q ? p.name.toLowerCase().includes(q) : (S.showLow || statsOf(p).n >= D.min_swings));
+    let rows = inGroup.filter((p) => q ? p.name.toLowerCase().includes(q) : (S.showLow || !isLow(statsOf(p))));
     const key = (p) => S.sort === "name" ? p.name.toLowerCase() : S.sort === "grad" ? p.grad
       : S.sort === "wclass" ? (p.wclass ? D.weight_classes.indexOf(p.wclass) : null) : S.sort === "n" ? statsOf(p).n : statsOf(p)[st][S.sort];
     rows.sort((a, b) => {
-      const la = statsOf(a).n < D.min_swings, lb = statsOf(b).n < D.min_swings;
+      const la = isLow(statsOf(a)), lb = isLow(statsOf(b));
       if (la !== lb) return la ? 1 : -1;
       const ka = key(a), kb = key(b);
       if (ka == null && kb == null) return a.name.localeCompare(b.name);
@@ -191,7 +193,7 @@
 
     const body = rows.map((p) => {
       const stt = statsOf(p);
-      const low = stt.n < D.min_swings;
+      const low = isLow(stt);
       return h("tr", { class: low ? "low" : null },
         h("td", { class: "rank l" }, rankOf.get(p.id) || ""),
         h("td", { class: "name l sticky" }, h("a", { href: "#/p/" + p.id }, p.name), low ? h("span", { class: "tag" }, "few swings") : null),
@@ -218,7 +220,7 @@
 
   // ------------------------------------------------------------------ player
   function peerGroup(p) {
-    return D.players.filter((o) => statsOf(o) && statsOf(o).n >= D.min_swings
+    return D.players.filter((o) => statsOf(o) && !isLow(statsOf(o))
       && (S.cmp !== "grad" || o.grad === p.grad) && (S.cmp !== "wclass" || o.wclass === p.wclass));
   }
 
@@ -235,6 +237,7 @@
       p.wclass ? h("span", { class: "chip" }, h("b", {}, p.wclass)) : null,
       S.env !== "all" ? h("span", { class: "chip" }, h("b", {}, envLabel())) : null,
       h("span", { class: "chip" }, h("b", {}, statsOf(p, "overall") ? statsOf(p, "overall").n : 0), " swings all time"),
+      statsOf(p, "overall") && statsOf(p, "overall").bb ? h("span", { class: "chip" }, h("b", {}, statsOf(p, "overall").bb), statsOf(p, "overall").bb === 1 ? " batted ball" : " batted balls") : null,
       D.windows.filter((w) => w.days).map((w) => h("span", { class: "chip" }, h("b", {}, statsOf(p, w.key) ? statsOf(p, w.key).n : 0), ` in ${w.label.toLowerCase()}`)),
       h("span", { class: "chip" }, "Last swing ", h("b", {}, fmtDate(p.stats.all.overall.last, { month: "short", day: "numeric" }))));
 
@@ -255,7 +258,7 @@
     } else {
       const peers = peerGroup(p);
       const others = peers.filter((o) => o.id !== p.id);
-      const low = st.n < D.min_swings;
+      const low = isLow(st);
       const cmpName = cmpOpts.find(([v]) => v === S.cmp)[1].toLowerCase().replace("class", "Class");
       const sub = low
         ? `Only ${st.n} swing${st.n === 1 ? "" : "s"} (${winLabel()}) — percentiles appear at ${D.min_swings}+ swings.`
@@ -272,7 +275,8 @@
         grid.append(
           h("div", { class: "lbl" }, m.label, m.direction === "lower" ? h("small", {}, " · lower is better") : null,
             m.note ? h("small", { style: "display:block" }, m.note.replace(/ \(.*\)$/, "")) : null),
-          h("div", { class: "cell-avg" }, h("span", { class: "val" }, fmt(v, m), h("span", { class: "u" }, m.unit)), pctEl(pa)),
+          fromSheet(m) ? h("div", { class: "cell-avg" }, h("span", { class: "pct" }, "—"))
+            : h("div", { class: "cell-avg" }, h("span", { class: "val" }, fmt(v, m), h("span", { class: "u" }, m.unit)), pctEl(pa)),
           h("div", { class: "cell-peak" }, ranked(m) ? [h("span", { class: "val" }, fmt(pk, m), h("span", { class: "u" }, m.unit)), pctEl(pp)] : h("span", { class: "pct" }, "—")),
           h("div", { class: "strip" }, strip(p, others, m)));
       }
@@ -324,7 +328,7 @@
     trendCtx = { p, others };
     const sel = select("Metric", D.metrics.map((m) => [m.key, m.label]), S.trend, (v) => { S.trend = v; save(); drawTrend(); });
     return h("div", { class: "card trend" },
-      h("div", { class: "trend-ctl" }, h("div", {}, h("h3", {}, "Weekly trend"), h("p", { class: "sub", style: "margin:0" }, "Average of each week's swings, all time" + (S.env === "all" ? "" : " · " + envLabel().toLowerCase()))), sel),
+      h("div", { class: "trend-ctl" }, h("div", {}, h("h3", {}, "Weekly trend"), h("p", { class: "sub", id: "trendsub", style: "margin:0" }, "")), sel),
       h("div", { id: "trendplot" }),
       h("div", { class: "trend-legend" }, h("span", {}, h("i"), trendCtx.p.name), h("span", { id: "reflegend" }, h("i", { class: "ref" }), "Peer average")));
   }
@@ -343,7 +347,11 @@
     if (!host || !trendCtx) return;
     const { p, others } = trendCtx;
     const m = M[S.trend];
-    const t = p.trend[S.env] || { weeks: [], n: [], m: {} };
+    const sheet = fromSheet(m);
+    const t = (sheet ? (S.env === "all" ? p.trend_bb : null) : p.trend[S.env]) || { weeks: [], n: [], m: {} };
+    const subEl = document.getElementById("trendsub");
+    if (subEl) subEl.textContent = (sheet ? "Best of each week's batted balls, all time" : "Average of each week's swings, all time")
+      + (S.env === "all" ? "" : " · " + envLabel().toLowerCase());
     const pts = t.weeks.map((w, i) => ({ w, v: t.m[m.key] ? t.m[m.key][i] : null, n: t.n[i] })).filter((d) => d.v != null);
     const refVals = others.map((o) => statsOf(o).avg[m.key]).filter((v) => v != null);
     const ref = refVals.length ? refVals.reduce((a, b) => a + b, 0) / refVals.length : null;
@@ -385,7 +393,7 @@
       const d = pts.reduce((a, b) => Math.abs(xs(b.w) - px) < Math.abs(xs(a.w) - px) ? b : a);
       cross.setAttribute("x1", xs(d.w)); cross.setAttribute("x2", xs(d.w)); cross.setAttribute("visibility", "visible");
       ring.setAttribute("cx", xs(d.w)); ring.setAttribute("cy", ys(d.v)); ring.setAttribute("visibility", "visible");
-      showTip(e, h("b", {}, fmt(d.v, m) + unitStr(m)), h("span", { class: "k" }, `Week of ${fmtDate(d.w, { month: "short", day: "numeric" })} · ${d.n} swings`),
+      showTip(e, h("b", {}, fmt(d.v, m) + unitStr(m)), h("span", { class: "k" }, `Week of ${fmtDate(d.w, { month: "short", day: "numeric" })} · ${d.n} ${sheet ? "batted balls" : "swings"}`),
         ref != null ? `Peer average ${fmt(ref, m)}${unitStr(m)}` : null);
     });
     svg.addEventListener("pointerleave", () => { hideTip(); cross.setAttribute("visibility", "hidden"); ring.setAttribute("visibility", "hidden"); });

@@ -52,6 +52,9 @@ jobs:
           python -m playwright install --with-deps chromium
           python -u scripts/fetch_export.py
 
+      - name: Download batted-ball sheet (Google Sheet, published as CSV)
+        run: python scripts/fetch_sheet.py
+
       - name: Build dashboard data
         run: python scripts/build_data.py
 

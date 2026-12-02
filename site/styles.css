@@ -95,6 +95,9 @@ table.board { border-collapse: separate; border-spacing: 0; width: 100%; font-va
 .board th, .board td { padding: 7px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--grid); }
 .board thead th { position: sticky; top: 0; z-index: 2; background: var(--surface); font-weight: 600; color: var(--ink-2); font-size: 0.78rem; vertical-align: bottom; line-height: 1.2; }
 .board thead th button { all: unset; cursor: pointer; display: inline-flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.board thead th:not(.sticky) { white-space: normal; }
+.board thead th:not(.sticky) button { max-width: 4.6em; text-align: right; }
+.board thead th.l:not(.sticky) button { text-align: left; align-items: flex-start; }
 .board thead th .unit { color: var(--muted); font-weight: 400; }
 .board thead th[aria-sort] { color: var(--ink); }
 .board thead th .arrow { font-size: 0.7rem; color: var(--accent-ink); min-height: 0.8em; }

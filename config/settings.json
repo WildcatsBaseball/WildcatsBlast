@@ -181,6 +181,28 @@
       "note": "Wildcats estimate from Early Connection + Connection at Impact (not Blast's own score)"
     },
     {
+      "key": "max_ev",
+      "label": "Max Exit Velocity",
+      "short": "Max EV",
+      "unit": "mph",
+      "direction": "higher",
+      "decimals": 1,
+      "source": "batted_balls",
+      "columns": [],
+      "note": "Best exit velocity from the batted-ball sheet"
+    },
+    {
+      "key": "max_dist",
+      "label": "Max Distance",
+      "short": "Max Dist",
+      "unit": "ft",
+      "direction": "higher",
+      "decimals": 0,
+      "source": "batted_balls",
+      "columns": [],
+      "note": "Longest distance from the batted-ball sheet"
+    },
+    {
       "key": "attack_angle",
       "label": "Attack Angle",
       "short": "Attack",
@@ -305,5 +327,47 @@
     "impact_weight": 1,
     "center_weight": 0.2,
     "points_per_degree": 2
+  },
+  "batted_balls": {
+    "url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTVwoAvdEEVr9unmdz_Cfwk7qeK_QmEeGzH6sPFLaW2VTx6oKxvRXwdfW-H_dm4Q4ei1v9LRYH4VSZB/pub?output=csv",
+    "columns": {
+      "date": [
+        "Date",
+        "Day",
+        "Session Date"
+      ],
+      "player": [
+        "Player",
+        "Name",
+        "Player Name",
+        "Hitter",
+        "Athlete"
+      ],
+      "first_name": [
+        "First Name",
+        "First"
+      ],
+      "last_name": [
+        "Last Name",
+        "Last"
+      ],
+      "exit_velo": [
+        "Exit Velocity",
+        "Exit Velo",
+        "Exit Velocity (mph)",
+        "EV",
+        "EV (mph)",
+        "Exit Speed",
+        "Max EV"
+      ],
+      "distance": [
+        "Distance",
+        "Distance (ft)",
+        "Dist",
+        "Carry",
+        "Carry Distance",
+        "Max Distance"
+      ]
+    }
   }
 }
