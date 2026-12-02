@@ -5,7 +5,7 @@ Live site: **https://mikeozga.github.io/Wildcats-Blast/**
 A free, public website that shows every hitter's Blast swing metrics (via WIN Reality) next to their peers'.
 
 - **Leaderboard**: sortable by any metric, with averages or peaks and all-time or last-30-day windows. You can filter by grad class and weight class, and cells are shaded by percentile.
-- **Environment filter**: show only swings from one WIN Reality environment tag (pitching machine, live pitch, tee and so on). Percentiles and shading are recalculated against that environment only. The list is built from the tags in your exports, so new tags appear automatically.
+- **Environment filter**: show only swings from one WIN Reality environment tag (pitching machine, live pitch, tee and so on). Percentiles and shading are recalculated against that environment only. The list is built from the tags in your exports, so new tags appear automatically. Tags can be renamed with `environment_aliases` in `config/settings.json`. Currently Blast's "Practice at bats" is shown as **Assessment**, which also matches the sheet's "Assessment" rows.
 - **Player pages**: search your name to see your averages and peaks, your percentile against all players, your grad class or your weight class, where you sit among teammates, and a weekly trend chart.
 - **Nightly refresh**: a GitHub Action downloads the export from teams.winreality.com, rebuilds the data and redeploys the site.
 
@@ -107,7 +107,7 @@ The result is floored at 20. A player's number is the average of their per-swing
 The **Max EV** and **Max Dist** columns come from the team's batted-ball Google Sheet (columns: date, player, exit velocity, distance). The sheet is published to the web as CSV. Its link is under `batted_balls.url` in `config/settings.json`, and each site rebuild (nightly, or after any upload or settings change) downloads the latest copy to `data/batted_balls.csv`. To refresh right away after editing the sheet, use **Actions → Nightly refresh → Run workflow**. Google can take up to about 5 minutes to update a published sheet.
 
 - **Names** must match `data/roster.csv` (capitalization and extra spaces don't matter). Rows with unknown names are listed in `data/unmatched_batted_balls.csv`.
-- **Filters:** the columns follow the time windows (All time / Last 30 / Last 7 days) and show the best value in that window in both Average and Peak views. The sheet has no environment, so they show "—" when an environment is selected.
+- **Filters:** the columns follow the time windows (All time / Last 30 / Last 7 days) and show the best value in that window in both Average and Peak views. They also follow the Environment filter, using the sheet's **Environment** column. Rows with a blank environment count only under "All".
 - **Privacy:** anyone with the published link can read the sheet. Only keep data in it that's fine to be public, the same as the site.
 
 ## Security and cost

@@ -48,6 +48,22 @@ def norm_env(e: str) -> str:
     return re.sub(r"[\s_]+", " ", (e or "").strip().lower())
 
 
+ENV_ALIASES: dict[str, str] = {}  # filled from settings: {"practice at bats": "assessment"}
+
+
+def env_label(e: str) -> str:
+    """'overhand bp' -> 'Overhand BP'; 'assessment' -> 'Assessment'."""
+    words = [w.upper() if w in {"bp"} else w for w in e.split(" ")]
+    s = " ".join(words)
+    return s[:1].upper() + s[1:]
+
+
+def env_key(e: str) -> str:
+    """Environment as shown on the site: normalized, then renamed via environment_aliases."""
+    n = norm_env(e)
+    return ENV_ALIASES.get(n, n)
+
+
 def norm_header(h: str) -> str:
     return re.sub(r"[^a-z0-9%°]+", " ", (h or "").replace("﻿", "").lower()).strip()
 
@@ -327,7 +343,8 @@ def load_batted_balls(cfg: dict, roster: list[dict]) -> tuple[dict[int, list[dic
                 continue
             if (row.get("active") or "yes").lower() in INACTIVE:
                 continue
-            out[id(row)].append({"date": dt.date().isoformat(), **vals})
+            env = env_key(r.get(c["environment"], "")) if c.get("environment") else ""
+            out[id(row)].append({"date": dt.date().isoformat(), "env": env, **vals})
             rows_of[id(row)] = row
     n = sum(len(v) for v in out.values())
     log(f"Batted-ball sheet: {n} batted balls for {len(out)} players"
@@ -343,19 +360,28 @@ def load_batted_balls(cfg: dict, roster: list[dict]) -> tuple[dict[int, list[dic
     return out, rows_of
 
 
-def add_batted_balls(stats_all: dict, bb: list[dict], cutoffs: dict) -> None:
-    """Put each window's max EV / max distance into stats["all"][window] (avg and peak both = max)."""
+def bb_by_env(bb: list[dict]) -> dict[str, list[dict]]:
+    """{"all": every batted ball, "<environment>": that environment's} (blank environment -> "all" only)."""
+    out: dict[str, list[dict]] = {"all": bb}
+    for b in bb:
+        if b.get("env"):
+            out.setdefault(b["env"], []).append(b)
+    return out
+
+
+def add_batted_balls(stats_env: dict, bb: list[dict], cutoffs: dict) -> None:
+    """Put each window's max EV / max distance into stats_env[window] (avg and peak both = max)."""
     for win, cut in {"overall": None, **cutoffs}.items():
         sub = [b for b in bb if cut is None or b["date"] >= cut]
         if not sub:
             continue
-        summ = stats_all.get(win) or {"n": 0, "last": None, "avg": {}, "peak": {}}
+        summ = stats_env.get(win) or {"n": 0, "last": None, "avg": {}, "peak": {}}
         for k in BB_KEYS.values():
             vals = [b[k] for b in sub if b[k] is not None]
             if vals:
                 summ["avg"][k] = summ["peak"][k] = round(max(vals), 2)
         summ["bb"] = len(sub)
-        stats_all[win] = summ
+        stats_env[win] = summ
 
 
 def weekly_batted_balls(bb: list[dict]) -> dict:
@@ -455,6 +481,7 @@ def weekly(swings: list[dict], metrics: list[dict]) -> dict:
 
 def main() -> None:
     cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
+    ENV_ALIASES.update({norm_env(k): norm_env(v) for k, v in cfg.get("environment_aliases", {}).items()})
     metrics_cfg = cfg["metrics"]
     metric_keys = [m["key"] for m in metrics_cfg]
     raw_keys = [m["key"] for m in metrics_cfg if not m.get("derived") and not m.get("source")]
@@ -500,7 +527,7 @@ def main() -> None:
         row = mapping[s.get("user_id") or norm_name(s["player"])]
         if row is None or (row.get("active") or "yes").lower() in INACTIVE:
             continue
-        parsed = {"datetime": s["datetime"], "env": norm_env(s.get("environment")) or "untagged"}
+        parsed = {"datetime": s["datetime"], "env": env_key(s.get("environment")) or "untagged"}
         for k in metric_keys:
             parsed[k] = parse_num(s.get(k))
         if "connection_score" in parsed:
@@ -542,6 +569,10 @@ def main() -> None:
     for lst in groups.values():
         for s in lst:
             env_counts[s["env"]] += 1
+    for lst in bb_by.values():
+        for b in lst:
+            if b.get("env") and b["env"] not in env_counts:
+                env_counts[b["env"]] = 0
 
     players, used = [], set()
     for rid in list(groups) + [r for r in bb_by if r not in groups]:
@@ -563,8 +594,9 @@ def main() -> None:
             "trend": {env: weekly(sub, present) for env, sub in by_env(lst).items()},
         })
         if rid in bb_by:
-            add_batted_balls(players[-1]["stats"]["all"], bb_by[rid], cutoffs)
-            players[-1]["trend_bb"] = weekly_batted_balls(bb_by[rid])
+            for env, sub in bb_by_env(bb_by[rid]).items():
+                add_batted_balls(players[-1]["stats"].setdefault(env, {}), sub, cutoffs)
+            players[-1]["trend_bb"] = {env: weekly_batted_balls(sub) for env, sub in bb_by_env(bb_by[rid]).items()}
     players.sort(key=lambda p: norm_name(p["name"]))
 
     out = {
@@ -573,7 +605,7 @@ def main() -> None:
         "team_name": cfg.get("team_name", ""),
         "site_title": cfg.get("site_title", "Swing Metrics"),
         "environments": [{"key": "all", "label": "All environments", "n": sum(env_counts.values())}]
-                        + [{"key": e, "label": e[:1].upper() + e[1:], "n": n}
+                        + [{"key": e, "label": env_label(e), "n": n}
                            for e, n in sorted(env_counts.items(), key=lambda kv: -kv[1])],
         "windows": [{"key": "overall", "label": "All time"}]
                    + [{"key": f"d{d}", "label": f"Last {d} days", "days": d} for d in window_days],

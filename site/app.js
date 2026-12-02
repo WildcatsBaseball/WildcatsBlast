@@ -348,7 +348,7 @@
     const { p, others } = trendCtx;
     const m = M[S.trend];
     const sheet = fromSheet(m);
-    const t = (sheet ? (S.env === "all" ? p.trend_bb : null) : p.trend[S.env]) || { weeks: [], n: [], m: {} };
+    const t = (sheet ? (p.trend_bb || {})[S.env] : p.trend[S.env]) || { weeks: [], n: [], m: {} };
     const subEl = document.getElementById("trendsub");
     if (subEl) subEl.textContent = (sheet ? "Best of each week's batted balls, all time" : "Average of each week's swings, all time")
       + (S.env === "all" ? "" : " · " + envLabel().toLowerCase());
