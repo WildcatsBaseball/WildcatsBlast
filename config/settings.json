@@ -98,6 +98,28 @@
       ]
     },
     {
+      "key": "max_ev",
+      "label": "Max Exit Velocity",
+      "short": "Max EV",
+      "unit": "mph",
+      "direction": "higher",
+      "decimals": 1,
+      "source": "batted_balls",
+      "columns": [],
+      "note": "Best exit velocity from the batted-ball sheet"
+    },
+    {
+      "key": "max_dist",
+      "label": "Max Distance",
+      "short": "Max Dist",
+      "unit": "ft",
+      "direction": "higher",
+      "decimals": 0,
+      "source": "batted_balls",
+      "columns": [],
+      "note": "Longest distance from the batted-ball sheet"
+    },
+    {
       "key": "hand_speed",
       "label": "Peak Hand Speed",
       "short": "Hand Spd",
@@ -182,28 +204,6 @@
       "derived": true,
       "columns": [],
       "note": "Wildcats estimate from Early Connection + Connection at Impact (not Blast's own score)"
-    },
-    {
-      "key": "max_ev",
-      "label": "Max Exit Velocity",
-      "short": "Max EV",
-      "unit": "mph",
-      "direction": "higher",
-      "decimals": 1,
-      "source": "batted_balls",
-      "columns": [],
-      "note": "Best exit velocity from the batted-ball sheet"
-    },
-    {
-      "key": "max_dist",
-      "label": "Max Distance",
-      "short": "Max Dist",
-      "unit": "ft",
-      "direction": "higher",
-      "decimals": 0,
-      "source": "batted_balls",
-      "columns": [],
-      "note": "Longest distance from the batted-ball sheet"
     },
     {
       "key": "attack_angle",
