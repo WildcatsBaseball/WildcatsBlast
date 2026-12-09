@@ -1,6 +1,455 @@
-Swing Entry,
-Name,
-Environment,Assessment
-EV (mph),
-Distance (ft),
-Submit,FALSE
+Date,Name,EV,Distance,Environment
+"December 1, 2026",Sam Horsky,61.7,14,Assessment
+"December 1, 2026",Sam Horsky,85.8,70,Assessment
+"December 1, 2026",Sam Horsky,73.5,121,Assessment
+"December 1, 2026",Duke Jones,53,99,Assessment
+"December 1, 2026",Duke Jones,38.3,95,Assessment
+"December 1, 2026",Duke Jones,74.8,280,Assessment
+"December 1, 2026",Duke Jones,72.6,7,Assessment
+"December 1, 2026",Trent Brown,77.7,134,Assessment
+"December 1, 2026",Trent Brown,70.8,214,Assessment
+"December 1, 2026",Trent Brown,59.8,18,Assessment
+"December 1, 2026",Trent Brown,74.8,259,Assessment
+"December 1, 2026",Hayden Mayberry,87.4,12,Assessment
+"December 1, 2026",Hayden Mayberry,69.3,29,Assessment
+"December 1, 2026",Hayden Mayberry,73.6,11,Assessment
+"December 1, 2026",Hayden Mayberry,82.7,196,Assessment
+"December 1, 2026",Hayden Mayberry,90.2,305,Assessment
+"December 1, 2026",Sam Horsky,82.7,33,Assessment
+"December 1, 2026",Sam Horsky,71.2,250,Assessment
+"December 1, 2026",Duke Jones,73.1,231,Assessment
+"December 1, 2026",Duke Jones,34.9,70,Assessment
+"December 1, 2026",Duke Jones,79,147,Assessment
+"December 1, 2026",Duke Jones,83.5,207,Assessment
+"December 1, 2026",Duke Jones,71.2,20,Assessment
+"December 1, 2026",Trent Brown,81,278,Assessment
+"December 1, 2026",Trent Brown,75,213,Assessment
+"December 1, 2026",Trent Brown,73.9,27,Assessment
+"December 1, 2026",Trent Brown,82.2,19,Assessment
+"December 1, 2026",Trent Brown,74.4,251,Assessment
+"December 1, 2026",Trent Brown,59.4,159,Assessment
+"December 1, 2026",Hayden Mayberry,86.4,173,Assessment
+"December 1, 2026",Hayden Mayberry,77.3,10,Assessment
+"December 1, 2026",Hayden Mayberry,82.3,14,Assessment
+"December 1, 2026",Hayden Mayberry,86.3,278,Assessment
+"December 1, 2026",Hayden Mayberry,73.4,25,Assessment
+"December 1, 2026",Hayden Mayberry,81.7,16,Assessment
+"December 1, 2026",Sam Horsky,75.6,145,Assessment
+"December 1, 2026",Sam Horsky,90,20,Assessment
+"December 1, 2026",Sam Horsky,66.6,18,Assessment
+"December 1, 2026",Sam Horsky,85.8,252,Assessment
+"December 1, 2026",Trent Brown,73.9,260,Assessment
+"December 1, 2026",Trent Brown,84,8,Assessment
+"December 1, 2026",Trent Brown,54.6,147,Assessment
+"December 1, 2026",Trent Brown,76.3,121,Assessment
+"December 1, 2026",Duke Jones,64.9,18,Assessment
+"December 1, 2026",Duke Jones,61.9,7,Assessment
+"December 1, 2026",Duke Jones,82.3,234,Assessment
+"December 1, 2026",Duke Jones,81.9,148,Assessment
+"December 1, 2026",Cade Kozak,47.6,114,Assessment
+"December 1, 2026",Cade Kozak,81.2,11,Assessment
+"December 1, 2026",Cade Kozak,34.5,79,Assessment
+"December 1, 2026",Aidan Robinson,54.2,38,Assessment
+"December 1, 2026",Aidan Robinson,85.7,13,Assessment
+"December 1, 2026",Jackson Jones,80.1,283,Assessment
+"December 1, 2026",Duke Jones,74.3,8,Assessment
+"December 1, 2026",Duke Jones,54.3,156,Assessment
+"December 1, 2026",Cade Kozak,73.7,24,Assessment
+"December 1, 2026",Cade Kozak,72.7,12,Assessment
+"December 1, 2026",Aidan Robinson,85.1,10,Assessment
+"December 1, 2026",Aidan Robinson,58,188,Assessment
+"December 1, 2026",Aidan Robinson,81.9,15,Assessment
+"December 1, 2026",Aidan Robinson,74,117,Assessment
+"December 1, 2026",Jackson Jones,77.7,228,Assessment
+"December 1, 2026",Jackson Jones,41.8,13,Assessment
+"December 1, 2026",Jackson Jones,72.3,96,Assessment
+"December 1, 2026",Jackson Jones,84.5,226,Assessment
+"December 1, 2026",Jackson Jones,83.4,231,Assessment
+"December 1, 2026",Gavin Lawrie,37.3,15,Assessment
+"December 1, 2026",Gavin Lawrie,63.6,193,Assessment
+"December 1, 2026",Gavin Lawrie,69.7,8,Assessment
+"December 1, 2026",Gavin Lawrie,67.4,116,Assessment
+"December 1, 2026",Cale Matthews,47.2,72,Assessment
+"December 1, 2026",Cale Matthews,41,91,Assessment
+"December 1, 2026",Cale Matthews,62.2,170,Assessment
+"December 1, 2026",Cale Matthews,64.7,117,Assessment
+"December 1, 2026",Rylan Kohlruss,77.6,240,Assessment
+"December 1, 2026",Rylan Kohlruss,83.8,218,Assessment
+"December 1, 2026",Rylan Kohlruss,86,257,Assessment
+"December 1, 2026",Cade Kozak,44.9,116,Assessment
+"December 1, 2026",Cade Kozak,81.5,14,Assessment
+"December 1, 2026",Cade Kozak,82.4,9,Assessment
+"December 1, 2026",Aidan Robinson,50.7,138,Assessment
+"December 1, 2026",Aidan Robinson,57.7,175,Assessment
+"December 1, 2026",Jackson Jones,87.5,78,Assessment
+"December 1, 2026",Jackson Jones,74.1,89,Assessment
+"December 1, 2026",Jackson Jones,57.9,145,Assessment
+"December 1, 2026",Jackson Jones,83.1,169,Assessment
+"December 1, 2026",Gavin Lawrie,59.8,159,Assessment
+"December 1, 2026",Gavin Lawrie,47.6,115,Assessment
+"December 1, 2026",Gavin Lawrie,78.5,121,Assessment
+"December 1, 2026",Cale Matthews,66.7,71,Assessment
+"December 1, 2026",Cale Matthews,69.8,64,Assessment
+"December 1, 2026",Cale Matthews,69.1,153,Assessment
+"December 1, 2026",Cale Matthews,64.4,211,Assessment
+"December 1, 2026",Rylan Kohlruss,70.7,221,Assessment
+"December 1, 2026",Rylan Kohlruss,81.4,299,Assessment
+"December 1, 2026",Rylan Kohlruss,65.9,164,Assessment
+"December 1, 2026",Rylan Kohlruss,67.7,223,Assessment
+"December 1, 2026",Gavin Lawrie,55.1,159,Assessment
+"December 1, 2026",Gavin Lawrie,63.2,83,Assessment
+"December 1, 2026",Gavin Lawrie,77.7,12,Assessment
+"December 1, 2026",Gavin Lawrie,64.9,223,Assessment
+"December 1, 2026",Cale Matthews,67.4,32,Assessment
+"December 1, 2026",Cale Matthews,78.9,11,Assessment
+"December 1, 2026",Cale Matthews,70.6,163,Assessment
+"December 1, 2026",Cale Matthews,67.1,84,Assessment
+"December 1, 2026",Rylan Kohlruss,88.2,317,Assessment
+"December 1, 2026",Rylan Kohlruss,82.9,197,Assessment
+"December 1, 2026",Rylan Kohlruss,71.3,252,Assessment
+"December 1, 2026",Rylan Kohlruss,88.2,293,Assessment
+"December 1, 2026",Rylan Kohlruss,81.3,314,Assessment
+"December 1, 2026",Connor Code,65.6,125,Assessment
+"December 1, 2026",Connor Code,82.7,236,Assessment
+"December 1, 2026",Connor Code,64.4,87,Assessment
+"December 1, 2026",Connor Code,54.1,17,Assessment
+"December 1, 2026",Luke Lordon,79.4,238,Assessment
+"December 1, 2026",Luke Lordon,83.5,22,Assessment
+"December 1, 2026",Luke Lordon,58.2,9,Assessment
+"December 1, 2026",Luke Lordon,79.7,285,Assessment
+"December 1, 2026",Luke Lordon,71.1,10,Assessment
+"December 1, 2026",Connor Code,83.4,165,Assessment
+"December 1, 2026",Luke Lordon,82,271,Assessment
+"December 1, 2026",Luke Lordon,81.8,295,Assessment
+"December 1, 2026",Luke Lordon,54.6,145,Assessment
+"December 1, 2026",Luke Lordon,77.9,259,Assessment
+"December 1, 2026",Clayton Russell,53.2,13,Assessment
+"December 1, 2026",Clayton Russell,95,200,Assessment
+"December 1, 2026",Clayton Russell,87.8,339,Assessment
+"December 1, 2026",Clayton Russell,85.7,59,Assessment
+"December 1, 2026",Cole Prachar,78.4,9,Assessment
+"December 1, 2026",Cole Prachar,85.9,306,Assessment
+"December 1, 2026",Clayton Russell,66.1,222,Assessment
+"December 1, 2026",Clayton Russell,84.3,317,Assessment
+"December 1, 2026",Clayton Russell,82.7,305,Assessment
+"December 1, 2026",Cole Prachar,92.2,108,Assessment
+"December 1, 2026",Cole Prachar,92,311,Assessment
+"December 1, 2026",Cole Prachar,88.6,11,Assessment
+"December 1, 2026",Lucas Weimer,59.4,8,Assessment
+"December 1, 2026",Lucas Weimer,68.8,27,Assessment
+"December 1, 2026",Rowan Friesen,61.8,186,Assessment
+"December 1, 2026",Rowan Friesen,84.3,14,Assessment
+"December 1, 2026",Rowan Friesen,68.9,11,Assessment
+"December 1, 2026",Rowan Friesen,76.8,276,Assessment
+"December 1, 2026",Clayton Russell,90.1,136,Assessment
+"December 1, 2026",Clayton Russell,83.3,323,Assessment
+"December 1, 2026",Clayton Russell,85.2,330,Assessment
+"December 1, 2026",Cole Prachar,94.8,153,Assessment
+"December 1, 2026",Cole Prachar,71.8,31,Assessment
+"December 1, 2026",Cole Prachar,93.6,291,Assessment
+"December 1, 2026",Kayden Blayney,80.8,287,Assessment
+"December 1, 2026",Kayden Blayney,68.5,61,Assessment
+"December 1, 2026",Kayden Blayney,74,17,Assessment
+"December 1, 2026",Lucas Weimer,60.7,13,Assessment
+"December 1, 2026",Lucas Weimer,67,32,Assessment
+"December 1, 2026",Lucas Weimer,49,40,Assessment
+"December 1, 2026",Lucas Weimer,60.1,144,Assessment
+"December 1, 2026",Rowan Friesen,70.1,85,Assessment
+"December 1, 2026",Rowan Friesen,85.6,35,Assessment
+"December 1, 2026",Rowan Friesen,72.7,66,Assessment
+"December 1, 2026",Cody Duvette,43,116,Assessment
+"December 1, 2026",Cody Duvette,68.8,233,Assessment
+"December 1, 2026",Kayden Blayney,75,21,Assessment
+"December 1, 2026",Kayden Blayney,63.5,118,Assessment
+"December 1, 2026",Kayden Blayney,80.2,81,Assessment
+"December 1, 2026",Kayden Blayney,78.9,98,Assessment
+"December 1, 2026",Lucas Weimer,75.6,254,Assessment
+"December 1, 2026",Lucas Weimer,72.9,260,Assessment
+"December 1, 2026",Lucas Weimer,81.5,259,Assessment
+"December 1, 2026",Lucas Weimer,77.4,166,Assessment
+"December 1, 2026",Lucas Weimer,67.5,168,Assessment
+"December 1, 2026",Ethan Renner,66.8,50,Assessment
+"December 1, 2026",Ethan Renner,64,21,Assessment
+"December 1, 2026",Grady Suba,46.3,126,Assessment
+"December 1, 2026",Grady Suba,78,12,Assessment
+"December 1, 2026",Grady Suba,67.4,30,Assessment
+"December 1, 2026",Grady Suba,71.7,19,Assessment
+"December 1, 2026",Cody Duvette,57.7,188,Assessment
+"December 1, 2026",Cody Duvette,63.1,38,Assessment
+"December 1, 2026",Cody Duvette,74.9,232,Assessment
+"December 1, 2026",Kayden Blayney,69.7,238,Assessment
+"December 1, 2026",Kayden Blayney,78.3,21,Assessment
+"December 1, 2026",Kayden Blayney,78.7,149,Assessment
+"December 1, 2026",Ethan Renner,58.5,192,Assessment
+"December 1, 2026",Grady Suba,68.2,60,Assessment
+"December 1, 2026",Grady Suba,68.7,15,Assessment
+"December 1, 2026",Grady Suba,70.5,247,Assessment
+"December 1, 2026",Grady Suba,71.9,246,Assessment
+"December 1, 2026",Grady Suba,73.4,197,Assessment
+"December 1, 2026",Cody Duvette,66.2,186,Assessment
+"December 1, 2026",Cody Duvette,60.5,19,Assessment
+"December 1, 2026",Cody Duvette,49.9,147,Assessment
+"December 1, 2026",Cody Duvette,77.9,51,Assessment
+"December 1, 2026",Cody Duvette,50.2,119,Assessment
+"December 1, 2026",Cody Duvette,73.6,180,Assessment
+"December 1, 2026",Ethan Renner,56.3,161,Assessment
+"December 1, 2026",Ethan Renner,45.2,32,Assessment
+"December 1, 2026",Ethan Renner,71.1,189,Assessment
+"December 1, 2026",Ethan Renner,77.5,194,Assessment
+"December 1, 2026",Grady Suba,66.2,13,Assessment
+"December 1, 2026",Grady Suba,77,275,Assessment
+"December 1, 2026",Grady Suba,70,236,Assessment
+"December 1, 2026",Jackson Hauk,64,54,Assessment
+"December 1, 2026",Jackson Hauk,67.9,179,Assessment
+"December 1, 2026",Jackson Hauk,54.7,159,Assessment
+"December 1, 2026",Jackson Hauk,47.8,107,Assessment
+"December 1, 2026",Ethan Renner,57.6,125,Assessment
+"December 1, 2026",Ethan Renner,64.6,116,Assessment
+"December 1, 2026",Ethan Renner,66.1,224,Assessment
+"December 1, 2026",Ethan Renner,65.1,207,Assessment
+"December 1, 2026",Connor Code,79.4,11,Assessment
+"December 1, 2026",Luke Lordon,70.3,8,Assessment
+"December 1, 2026",Luke Lordon,35.5,11,Assessment
+"December 1, 2026",Luke Lordon,61.6,62,Assessment
+"December 1, 2026",Luke Lordon,57.2,178,Assessment
+"December 1, 2026",Luke Lordon,61.6,14,Assessment
+"December 1, 2026",Jackson Hauk,58.6,19,Assessment
+"December 1, 2026",Jackson Hauk,71.3,116,Assessment
+"December 1, 2026",Jackson Hauk,63.5,41,Assessment
+"December 1, 2026",Jackson Hauk,76,167,Assessment
+"December 1, 2026",Jackson Hauk,69.2,232,Assessment
+"December 1, 2026",Urijah Pruitt,35.1,79,Assessment
+"December 1, 2026",Urijah Pruitt,43.4,102,Assessment
+"December 1, 2026",Urijah Pruitt,75,206,Assessment
+"December 1, 2026",Urijah Pruitt,55.2,169,Assessment
+"December 1, 2026",Grayson Deutsch ,42.9,84,Assessment
+"December 1, 2026",Grayson Deutsch ,50.6,14,Assessment
+"December 1, 2026",Urijah Pruitt,80.9,33,Assessment
+"December 1, 2026",Urijah Pruitt,64.8,9,Assessment
+"December 1, 2026",Urijah Pruitt,69.3,223,Assessment
+"December 1, 2026",Urijah Pruitt,71.4,53,Assessment
+"December 1, 2026",Urijah Pruitt,39.8,72,Assessment
+"December 1, 2026",Urijah Pruitt,73.6,230,Assessment
+"December 1, 2026",Urijah Pruitt,85.8,133,Assessment
+"December 1, 2026",Grayson Deutsch ,61.5,14,Assessment
+"December 1, 2026",Grayson Deutsch ,59.9,95,Assessment
+"December 1, 2026",Grayson Deutsch ,64.7,126,Assessment
+"December 1, 2026",Urijah Pruitt,81.9,196,Assessment
+"December 1, 2026",Urijah Pruitt,80.2,210,Assessment
+"December 1, 2026",Urijah Pruitt,81.4,7,Assessment
+"December 1, 2026",Urijah Pruitt,75.2,21,Assessment
+"December 1, 2026",Urijah Pruitt,79.6,72,Assessment
+"December 1, 2026",Grayson Deutsch ,69.4,156,Assessment
+"December 1, 2026",Grayson Deutsch ,73,201,Assessment
+"December 1, 2026",Grayson Deutsch ,64.7,160,Assessment
+"December 1, 2026",Grayson Deutsch ,60.5,158,Assessment
+"December 1, 2026",Aleks Magis,58.9,115,Assessment
+"December 1, 2026",Aleks Magis,84.4,183,Assessment
+"December 1, 2026",Xavier Judd,51.3,23,Assessment
+"December 1, 2026",Xavier Judd,80.7,20,Assessment
+"December 1, 2026",Elija Boehm,71,21,Assessment
+"December 1, 2026",Elija Boehm,66.3,13,Assessment
+"December 1, 2026",Ramone Negelev,69.7,236,Assessment
+"December 1, 2026",Ramone Negelev,53.1,23,Assessment
+"December 1, 2026",Aleks Magis,73.3,146,Assessment
+"December 1, 2026",Aleks Magis,43.5,47,Assessment
+"December 1, 2026",Aleks Magis,49.5,10,Assessment
+"December 1, 2026",Aleks Magis,74.2,267,Assessment
+"December 1, 2026",Xavier Judd,77.5,271,Assessment
+"December 1, 2026",Xavier Judd,76.1,283,Assessment
+"December 1, 2026",Xavier Judd,80,34,Assessment
+"December 1, 2026",Xavier Judd,65.7,147,Assessment
+"December 1, 2026",Elija Boehm,74.1,92,Assessment
+"December 1, 2026",Elija Boehm,67.4,10,Assessment
+"December 1, 2026",Elija Boehm,54.9,149,Assessment
+"December 1, 2026",Ramone Negelev,85.2,24,Assessment
+"December 1, 2026",Aleks Magis,77.5,26,Assessment
+"December 1, 2026",Aleks Magis,82.9,123,Assessment
+"December 1, 2026",Aleks Magis,61.9,196,Assessment
+"December 1, 2026",Aleks Magis,69.3,10,Assessment
+"December 1, 2026",Aleks Magis,69.4,154,Assessment
+"December 1, 2026",Xavier Judd,59.3,190,Assessment
+"December 1, 2026",Xavier Judd,57.8,165,Assessment
+"December 1, 2026",Elija Boehm,61.6,201,Assessment
+"December 1, 2026",Elija Boehm,75.8,21,Assessment
+"December 1, 2026",Elija Boehm,80.4,303,Assessment
+"December 1, 2026",Ramone Negelev,66.1,222,Assessment
+"December 1, 2026",Ramone Negelev,72.7,101,Assessment
+"December 1, 2026",Ramone Negelev,83.9,268,Assessment
+"December 1, 2026",Ramone Negelev,85.2,154,Assessment
+"December 1, 2026",Ramone Negelev,89.5,227,Assessment
+"December 1, 2026",Chayse Haggart,61.2,131,Assessment
+"December 1, 2026",Chayse Haggart,67.7,219,Assessment
+"December 1, 2026",Chayse Haggart,57.5,13,Assessment
+"December 1, 2026",Chayse Haggart,70.5,235,Assessment
+"December 1, 2026",Everett Tysdal,70.5,224,Assessment
+"December 1, 2026",Chayse Haggart,66.5,50,Assessment
+"December 1, 2026",Chayse Haggart,57.8,24,Assessment
+"December 1, 2026",Chayse Haggart,54.6,155,Assessment
+"December 1, 2026",Chayse Haggart,72.1,221,Assessment
+"December 1, 2026",Chayse Haggart,64.7,126,Assessment
+"December 1, 2026",Everett Tysdal,87.3,332,Assessment
+"December 1, 2026",Everett Tysdal,76.9,9,Assessment
+"December 1, 2026",Everett Tysdal,85.4,227,Assessment
+"December 1, 2026",Chayse Haggart,63.3,166,Assessment
+"December 1, 2026",Chayse Haggart,65.9,209,Assessment
+"December 1, 2026",Chayse Haggart,69.5,72,Assessment
+"December 1, 2026",Chayse Haggart,68.4,67,Assessment
+"December 1, 2026",Gabe Hamelin,55.4,160,Assessment
+"December 1, 2026",Gabe Hamelin,58.7,84,Assessment
+"December 1, 2026",Gabe Hamelin,71.1,230,Assessment
+"December 1, 2026",Gabe Hamelin,61.5,56,Assessment
+"December 1, 2026",Nolan Schuler,33.4,11,Assessment
+"December 1, 2026",Nolan Schuler,48,25,Assessment
+"December 1, 2026",Nolan Schuler,54.1,146,Assessment
+"December 1, 2026",Everett Tysdal,86.3,173,Assessment
+"December 1, 2026",Everett Tysdal,80.4,147,Assessment
+"December 1, 2026",Everett Tysdal,86,83,Assessment
+"December 1, 2026",Everett Tysdal,82.5,298,Assessment
+"December 1, 2026",Gabe Hamelin,61.3,86,Assessment
+"December 1, 2026",Gabe Hamelin,76.4,268,Assessment
+"December 1, 2026",Gabe Hamelin,45.2,12,Assessment
+"December 1, 2026",Gabe Hamelin,64.8,165,Assessment
+"December 1, 2026",Gabe Hamelin,56.6,181,Assessment
+"December 1, 2026",Nolan Schuler,68.7,8,Assessment
+"December 1, 2026",Gabe Hamelin,61.6,9,Assessment
+"December 1, 2026",Gabe Hamelin,76.7,263,Assessment
+"December 1, 2026",Nolan Schuler,71.7,250,Assessment
+"December 1, 2026",Nolan Schuler,67.1,5,Assessment
+"December 1, 2026",Nolan Schuler,72.4,227,Assessment
+"December 1, 2026",Nolan Schuler,68.3,175,Assessment
+"December 1, 2026",Nolan Schuler,70.2,253,Assessment
+"December 2, 2026",George Evans,73.9,67,Assessment
+"December 2, 2026",George Evans,77.3,14,Assessment
+"December 2, 2026",George Evans,85.5,241,Assessment
+"December 2, 2026",George Evans,93.5,336,Assessment
+"December 2, 2026",George Evans,85.7,290,Assessment
+"December 2, 2026",Tyson Gomez-Gordon RH,68.3,212,Assessment
+"December 2, 2026",Tyson Gomez-Gordon RH,79.7,197,Assessment
+"December 2, 2026",Tyson Gomez-Gordon RH,56.5,13,Assessment
+"December 2, 2026",Tyson Gomez-Gordon RH,78,267,Assessment
+"December 2, 2026",George Evans,86.8,322,Assessment
+"December 2, 2026",George Evans,83.1,312,Assessment
+"December 2, 2026",George Evans,77.2,28,Assessment
+"December 2, 2026",Reid Grierson,44.7,21,Assessment
+"December 2, 2026",Reid Grierson,66.6,21,Assessment
+"December 2, 2026",Reid Grierson,60.3,98,Assessment
+"December 2, 2026",Reid Grierson,75.8,252,Assessment
+"December 2, 2026",Tyson Gomez-Gordon RH,92.9,252,Assessment
+"December 2, 2026",Tyson Gomez-Gordon RH,75,202,Assessment
+"December 2, 2026",Tyson Gomez-Gordon RH,84.4,230,Assessment
+"December 2, 2026",George Evans,85.9,52,Assessment
+"December 2, 2026",George Evans,88.6,325,Assessment
+"December 2, 2026",George Evans,87.4,47,Assessment
+"December 2, 2026",George Evans,72.4,245,Assessment
+"December 2, 2026",Reid Grierson,58.1,18,Assessment
+"December 2, 2026",Reid Grierson,65.8,29,Assessment
+"December 2, 2026",Reid Grierson,75.9,223,Assessment
+"December 2, 2026",Reid Grierson,73.4,26,Assessment
+"December 2, 2026",Tyson Gomez-Gordon RH,86.2,268,Assessment
+"December 2, 2026",Tyson Gomez-Gordon RH,61.8,116,Assessment
+"December 2, 2026",Tyson Gomez-Gordon RH,65.6,192,Assessment
+"December 2, 2026",Tyson Gomez-Gordon RH,73,216,Assessment
+"December 2, 2026",Will Sinclair ,45.9,97,Assessment
+"December 2, 2026",Will Sinclair ,69.4,241,Assessment
+"December 2, 2026",Will Sinclair ,83.5,311,Assessment
+"December 2, 2026",Raman Atkins,71.6,24,Assessment
+"December 2, 2026",Raman Atkins,63.8,11,Assessment
+"December 2, 2026",Tyson Gomez-Gordon LH,55.4,16,Assessment
+"December 2, 2026",Tyson Gomez-Gordon LH,55.6,15,Assessment
+"December 2, 2026",Tyson Gomez-Gordon LH,66.3,106,Assessment
+"December 2, 2026",Will Sinclair,76.8,27,Assessment
+"December 2, 2026",Will Sinclair,86.5,297,Assessment
+"December 2, 2026",Will Sinclair,86.2,260,Assessment
+"December 2, 2026",Will Sinclair,92.6,14,Assessment
+"December 2, 2026",Will Sinclair,67.9,15,Assessment
+"December 2, 2026",Raman Atkins,58.3,161,Assessment
+"December 2, 2026",Raman Atkins,66.3,95,Assessment
+"December 2, 2026",Raman Atkins,66.8,210,Assessment
+"December 2, 2026",Raman Atkins,53.2,134,Assessment
+"December 2, 2026",Tyson Gomez-Gordon LH,70,156,Assessment
+"December 2, 2026",Tyson Gomez-Gordon LH,64.8,28,Assessment
+"December 2, 2026",Tyson Gomez-Gordon LH,72.5,257,Assessment
+"December 2, 2026",Tyson Gomez-Gordon LH,77.1,252,Assessment
+"December 2, 2026",Tyson Gomez-Gordon LH,58.1,167,Assessment
+"December 2, 2026",Will Sinclair ,44.1,40,Assessment
+"December 2, 2026",Will Sinclair ,53.4,151,Assessment
+"December 2, 2026",Will Sinclair ,92.2,291,Assessment
+"December 2, 2026",Raman Atkins,76.4,128,Assessment
+"December 2, 2026",Raman Atkins,78.5,132,Assessment
+"December 2, 2026",Raman Atkins,71.7,248,Assessment
+"December 2, 2026",Raman Atkins,78.8,156,Assessment
+"December 2, 2026",Tyson Gomez-Gordon LH,77.9,261,Assessment
+"December 2, 2026",Tyson Gomez-Gordon LH,82.9,266,Assessment
+"December 2, 2026",Tyson Gomez-Gordon LH,80.6,262,Assessment
+"December 2, 2026",Tyson Otieno ,68,81,Assessment
+"December 2, 2026",Tyson Otieno ,68.9,243,Assessment
+"December 2, 2026",Tyson Otieno ,79.8,256,Assessment
+"December 2, 2026",Ben Stewart,79.3,284,Assessment
+"December 2, 2026",Addox Schatz,76.2,162,Assessment
+"December 2, 2026",Tyson Otieno,84.2,323,Assessment
+"December 2, 2026",Tyson Otieno,54,164,Assessment
+"December 2, 2026",Tyson Otieno,76.4,153,Assessment
+"December 2, 2026",Tyson Otieno,57.3,145,Assessment
+"December 2, 2026",Ben Stewart,80.7,141,Assessment
+"December 2, 2026",Ben Stewart,89,237,Assessment
+"December 2, 2026",Ben Stewart,71.1,10,Assessment
+"December 2, 2026",Ben Stewart,88.1,306,Assessment
+"December 2, 2026",Ben Stewart,82.2,299,Assessment
+"December 2, 2026",Addox Schatz,63.7,82,Assessment
+"December 2, 2026",Addox Schatz,71.8,12,Assessment
+"December 2, 2026",Tyson Otieno,79.2,7,Assessment
+"December 2, 2026",Tyson Otieno,82.1,12,Assessment
+"December 2, 2026",Tyson Otieno,79.3,252,Assessment
+"December 2, 2026",Tyson Otieno,78.2,215,Assessment
+"December 2, 2026",Ben Stewart,82.9,308,Assessment
+"December 2, 2026",Ben Stewart,88.9,263,Assessment
+"December 2, 2026",Ben Stewart,69.6,44,Assessment
+"December 2, 2026",Ben Stewart,102.2,240,Assessment
+"December 2, 2026",Ben Stewart,84.5,107,Assessment
+"December 2, 2026",Addox Schatz,62.3,25,Assessment
+"December 2, 2026",Addox Schatz,63.6,25,Assessment
+"December 2, 2026",Addox Schatz,56.8,172,Assessment
+"December 2, 2026",Addox Schatz,70.4,245,Assessment
+"December 2, 2026",Addox Schatz,64.5,217,Assessment
+"December 2, 2026",Brayden Watt,82.2,274,Assessment
+"December 2, 2026",Brayden Watt,73.4,261,Assessment
+"December 2, 2026",Hugh Patterson,74.5,232,Assessment
+"December 2, 2026",Braydon Watt,67.9,45,Assessment
+"December 2, 2026",Brayden Watt,60.6,182,Assessment
+"December 2, 2026",Brayden Watt,78.2,214,Assessment
+"December 2, 2026",Brayden Watt,76.3,263,Assessment
+"December 2, 2026",Brayden Watt,80.4,278,Assessment
+"December 2, 2026",Hugh Patterson,56.4,12,Assessment
+"December 2, 2026",Hugh Patterson,45,107,Assessment
+"December 2, 2026",Brayden Watt,78.3,133,Assessment
+"December 2, 2026",Brayden Watt,69.6,105,Assessment
+"December 2, 2026",Brayden Watt,73.1,18,Assessment
+"December 2, 2026",Brayden Watt,73.5,17,Assessment
+"December 2, 2026",Brayden Watt,84.3,298,Assessment
+"December 2, 2026",Hugh Patterson,77.1,183,Assessment
+"December 2, 2026",Hugh Patterson,63.7,42,Assessment
+"December 2, 2026",Hugh Patterson,64.4,10,Assessment
+"December 2, 2026",Oliver Briceno ,81.9,10,Assessment
+"December 2, 2026",Oliver Briceno ,84.9,94,Assessment
+"December 2, 2026",Jaxon Nicholson,69.7,65,Assessment
+"December 2, 2026",Jaxon Nicholson,34.4,82,Assessment
+"December 2, 2026",Jaxon Nicholson,79.3,150,Assessment
+"December 2, 2026",Jaxon Nicholson,62.8,85,Assessment
+"December 2, 2026",Oliver Briceno,76.8,8,Assessment
+"December 2, 2026",Oliver Briceno,79.1,26,Assessment
+"December 2, 2026",Oliver Briceno,73.7,39,Assessment
+"December 2, 2026",Oliver Briceno,67.7,201,Assessment
+"December 2, 2026",Jaxon Nicholson,73,66,Assessment
+"December 2, 2026",Jaxon Nicholson,73.4,270,Assessment
+"December 2, 2026",Jaxon Nicholson,71.4,247,Assessment
+"December 2, 2026",Jaxon Nicholson,68.3,206,Assessment
+"December 2, 2026",Oliver Briceno,83.5,55,Assessment
+"December 2, 2026",Oliver Briceno,82.9,113,Assessment
+"December 2, 2026",Oliver Briceno,80.9,34,Assessment
+"December 2, 2026",Oliver Briceno,76.5,8,Assessment
+"December 2, 2026",Jaxon Nicholson,33.2,67,Assessment
+"December 2, 2026",Jaxon Nicholson,69.4,233,Assessment
+"December 2, 2026",Jaxon Nicholson,67.5,217,Assessment
+"December 2, 2026",Jaxon Nicholson,74.4,278,Assessment
+"December 2, 2026",Jaxon Nicholson,52.5,124,Assessment

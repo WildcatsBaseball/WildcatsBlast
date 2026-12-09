@@ -42,6 +42,17 @@ def main() -> int:
     if not rows:
         print("::warning::The batted-ball sheet is empty; keeping the last saved copy.")
         return 0
+    # Only replace the saved copy if this is really the batted-ball tab (has date, player and EV/distance).
+    norm = lambda h: " ".join("".join(ch if ch.isalnum() else " " for ch in (h or "").lower()).split())
+    header = {norm(h) for h in rows[0]}
+    cols = CFG.get("columns", {})
+    has = lambda key: any(norm(a) in header for a in cols.get(key, []))
+    if not (has("date") and (has("player") or (has("first_name") and has("last_name")))
+            and (has("exit_velo") or has("distance"))):
+        print(f"::error::The published sheet link returned a tab with columns {rows[0]}, not the batted-ball "
+              "data (Date / Name / EV / Distance). In Google Sheets use File > Share > Publish to web and "
+              "publish the batted-ball tab as CSV. Keeping the last saved copy.")
+        return 1
     OUT.write_text(text if text.endswith("\n") else text + "\n", encoding="utf-8")
     data_rows = [r for r in rows[1:] if any(c.strip() for c in r)]
     print(f"Batted-ball sheet: {len(data_rows)} rows. Header: {rows[0]}")

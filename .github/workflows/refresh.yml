@@ -53,6 +53,8 @@ jobs:
           python -u scripts/fetch_export.py
 
       - name: Download batted-ball sheet (Google Sheet, published as CSV)
+        id: sheet
+        continue-on-error: true   # a bad sheet link keeps the last good copy; the run is marked failed at the end
         run: python scripts/fetch_sheet.py
 
       - name: Build dashboard data
@@ -94,4 +96,10 @@ jobs:
         if: steps.fetch.outcome == 'failure'
         run: |
           echo "::error::Automatic export failed. See the 'Download latest export' step log for the error."
+          exit 1
+
+      - name: Fail the run if the sheet link returned the wrong tab (so you get an email)
+        if: steps.sheet.outcome == 'failure'
+        run: |
+          echo "::error::The published Google Sheet link isn't returning the batted-ball tab. The site kept the last good EV/distance data. See the 'Download batted-ball sheet' step."
           exit 1
