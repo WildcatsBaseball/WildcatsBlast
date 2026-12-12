@@ -485,6 +485,8 @@ HL_SHEET_METRICS = [
      "decimals": 1, "source": "batted_balls", "note": "Average of every Hit League batted ball, 0s included"},
     {"key": "max_ev", "label": "Max Exit Velocity", "short": "Max EV", "unit": "mph", "direction": "higher",
      "decimals": 1, "source": "batted_balls", "note": "Best Hit League exit velocity"},
+    {"key": "contact_rate", "label": "Contact Rate", "short": "Contact", "unit": "%", "direction": "higher",
+     "decimals": 0, "source": "batted_balls", "note": "Share of Hit League batted balls with an exit velocity above 0"},
 ]
 
 
@@ -521,13 +523,15 @@ class HitLeague:
 
 
 def hit_league_summary(swings: list[dict], balls: list[dict], metrics: list[dict], peak_method: str) -> dict | None:
-    """Blast averages/peaks for the swings plus Avg EV / Max EV for the batted balls.
+    """Blast averages/peaks for the swings plus Avg EV / Max EV / Contact Rate for the batted balls.
     Every batted ball counts, including 0s and mishits."""
     if not swings and not balls:
         return None
     out = summarize(swings, metrics, peak_method) or {"n": 0, "last": None, "avg": {}, "peak": {}}
     evs = [b["max_ev"] for b in balls if b.get("max_ev") is not None]
-    sheet = {"avg_ev": round(mean(evs), 2) if evs else None, "max_ev": max(evs) if evs else None}
+    sheet = {"avg_ev": round(mean(evs), 2) if evs else None, "max_ev": max(evs) if evs else None,
+             # contact rate: batted balls with EV above 0 / all batted balls with an EV entered
+             "contact_rate": round(100 * sum(1 for v in evs if v > 0) / len(evs), 1) if evs else None}
     for k, v in sheet.items():
         if v is not None:
             out["avg"][k] = out["peak"][k] = v
@@ -644,7 +648,7 @@ def main() -> None:
     hl_week = {d: i + 1 for i, d in enumerate(hl_days)}
     blast_present = [m for m in present if not m.get("source")]
     hl_sheet_present = [m for m in HL_SHEET_METRICS
-                        if any(b.get(m["key"].replace("avg_", "max_")) is not None for lst in hl_bb.values() for _, b in lst)]
+                        if any(b.get("max_ev" if m["key"] in ("avg_ev", "contact_rate") else m["key"]) is not None for lst in hl_bb.values() for _, b in lst)]
     hl_metrics = hl_sheet_present + blast_present  # Hit League: exit velocities first, left of bat speed
     if league.on:
         log(f"Hit League: {len(hl_days)} week(s) {hl_days}, "
