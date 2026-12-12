@@ -114,7 +114,7 @@
   /** Controls + legend + table card, shared by the leaderboard and the Hit League page. */
   function boardControls(again, extra) {
     const ms = visibleMetrics();
-    if (!["name", "grad", "wclass", "n", "bb"].includes(S[SK()]) && !ms.some((m) => m.key === S[SK()])) {
+    if (!["name", "grad", "wclass", ...(MODE === "hl" ? [] : ["n"])].includes(S[SK()]) && !ms.some((m) => m.key === S[SK()])) {
       S[SK()] = ms[0].key; S[DK()] = -1;
     }
     const hl = MODE === "hl";
@@ -186,7 +186,7 @@
     let rows = inGroup.filter((p) => q ? p.name.toLowerCase().includes(q) : (S.showLow || !isLow(statsOf(p))));
     const key = (p) => S[sk] === "name" ? p.name.toLowerCase() : S[sk] === "grad" ? p.grad
       : S[sk] === "wclass" ? (p.wclass ? D.weight_classes.indexOf(p.wclass) : null) : S[sk] === "n" ? statsOf(p).n
-      : S[sk] === "bb" ? (statsOf(p).bb || 0) : statsOf(p)[st][S[sk]];
+      : statsOf(p)[st][S[sk]];
     rows.sort((a, b) => {
       const la = isLow(statsOf(a)), lb = isLow(statsOf(b));
       if (la !== lb) return la ? 1 : -1;
@@ -209,8 +209,7 @@
     const head = h("tr", {},
       h("th", { class: "l", scope: "col" }, "#"),
       th("name", "Player", null, "l sticky"),
-      th("n", "Swings", null, ""),
-      MODE === "hl" ? th("bb", "Batted balls", null, "", "Hit League batted balls from the sheet") : null,
+      MODE === "hl" ? null : th("n", "Swings", null, ""),
       ms.map((m) => th(m.key, m.short, m.unit || " ", "", `${m.label}${m.unit ? " (" + m.unit + ")" : ""}` +
         (m.direction === "lower" ? " — lower is better" : m.direction === "none" ? " — not ranked" : "") + (m.note ? ". " + m.note : ""))),
       D.grad_classes.length ? th("grad", "Grad", null, "opt meta-first") : null,
@@ -222,8 +221,7 @@
       return h("tr", { class: low ? "low" : null },
         h("td", { class: "rank l" }, rankOf.get(p.id) || ""),
         h("td", { class: "name l sticky" }, h("a", { href: "#/p/" + p.id }, p.name), low ? h("span", { class: "tag" }, "few swings") : null),
-        h("td", { class: "dim" }, stt.n),
-        MODE === "hl" ? h("td", { class: "dim" }, stt.bb || 0) : null,
+        MODE === "hl" ? null : h("td", { class: "dim" }, stt.n),
         ms.map((m) => {
           const v = stt[st][m.key];
           const pc = !low && ranked(m) ? percentile(v, pools[m.key], m.direction) : null;
@@ -305,11 +303,10 @@
       cols.map((c) => {
         const v = val(p, c.m.key, c.w);
         const pc = percentile(v, pools[c.id], "higher");
-        const s = wk(p, c.w);
         const td = h("td", { class: [bin(pc), c.w === weeks[0] ? "grp-first" : "", S.evSort === c.id ? "sorted" : ""].join(" ").trim() || null }, fmt(v, c.m));
         if (v != null) td.addEventListener("pointermove", (e) => showTip(e, h("b", {}, fmt(v, c.m) + unitStr(c.m)),
           h("span", { class: "k" }, `${p.name} · ${c.m.label} · week ${c.w.n}`),
-          `${s.bb} batted ball${s.bb === 1 ? "" : "s"}` + (pc != null ? ` · ${ordinal(pc)} percentile of ${pools[c.id].length}` : "")));
+          pc != null ? `${ordinal(pc)} percentile of ${pools[c.id].length}` : null));
         td.addEventListener("pointerleave", hideTip);
         return td;
       })));
@@ -327,12 +324,11 @@
     const weeks = L.weeks.filter((w) => p.hl[w.key]);
     const row = (label, sub, s, cls) => h("tr", { class: cls },
       h("td", { class: "l sticky name" }, label, sub ? h("span", { class: "unit" }, sub) : null),
-      h("td", { class: "dim" }, s.n), h("td", { class: "dim" }, s.bb || 0),
       ms.map((m) => h("td", {}, fmt(s.avg[m.key], m))));
     return h("div", { class: "card hl-player" }, h("h3", {}, "Hit League"),
       h("p", { class: "sub" }, "Blast numbers are averages of that day's swings. EV and distance use every batted ball, 0s included."),
       h("div", { class: "table-scroll" }, h("table", { class: "board" },
-        h("thead", {}, h("tr", {}, h("th", { class: "l sticky", scope: "col" }, "Week"), h("th", { scope: "col" }, "Swings"), h("th", { scope: "col" }, "Batted balls"),
+        h("thead", {}, h("tr", {}, h("th", { class: "l sticky", scope: "col" }, "Week"),
           ms.map((m) => h("th", { scope: "col", title: m.label + (m.note ? ". " + m.note : "") }, m.short, h("span", { class: "unit" }, m.unit || " "))))),
         h("tbody", {}, weeks.map((w) => row(`Week ${w.n}`, fmtDate(w.date, { month: "short", day: "numeric" }), p.hl[w.key])),
           p.hl.all ? row("Overall", null, p.hl.all, "total") : null))));
