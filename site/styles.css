@@ -171,3 +171,19 @@ footer { margin-top: 28px; color: var(--muted); font-size: 0.8rem; }
   header.top .logo { width: 40px; }
   .board th, .board td { padding: 7px 8px; }
 }
+
+/* page tabs (Leaderboard / Hit League) */
+.tabs { display: flex; gap: 4px; margin: -4px 0 16px; border-bottom: 1px solid var(--border); }
+.tabs a { padding: 8px 14px; color: var(--ink-2); text-decoration: none; font-weight: 500; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--brand-red); font-weight: 600; }
+
+/* Hit League */
+.hl-intro h2 { margin: 0 0 2px; font-size: 1.3rem; }
+.hl-intro .sub { margin: 0 0 12px; }
+#evweeks { margin-top: 16px; }
+.table-scroll { overflow-x: auto; }
+table.evweeks th.grp { text-align: center; }
+table.evweeks .grp-first { border-left: 2px solid var(--grid); }
+table.board tr.total td { font-weight: 600; border-top: 2px solid var(--grid); }
+.hl-player .unit { display: block; color: var(--muted); font-weight: 400; font-size: 0.78rem; }

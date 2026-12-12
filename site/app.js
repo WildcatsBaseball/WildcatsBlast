@@ -5,12 +5,18 @@
   // ------------------------------------------------------------------ state
   const STORE_KEY = "swing-metrics-prefs-v1";
   const S = { win: "overall", env: "all", stat: "avg", grad: "", wclass: "", showLow: false, q: "",
-              sort: "bat_speed", dir: -1, cmp: "all", trend: "bat_speed" };
+              sort: "bat_speed", dir: -1, cmp: "all", trend: "bat_speed",
+              hlw: "all", hlSort: "max_ev", hlDir: -1, evSort: "", evDir: -1 };
   try { Object.assign(S, JSON.parse(localStorage.getItem(STORE_KEY) || "{}"), { q: "" }); } catch (e) { /* ignore */ }
   const save = () => { try { const { q, ...rest } = S; localStorage.setItem(STORE_KEY, JSON.stringify(rest)); } catch (e) { /* ignore */ } };
 
   let D = null;          // data.json
   let M = {};            // metric by key
+  let MODE = "board";    // "board" (main leaderboard), "hl" (Hit League page) or "player"
+  const HL = () => D.hit_league || null;
+  const hlWeeks = () => (HL() ? HL().weeks : []);
+  const SK = () => MODE === "hl" ? "hlSort" : "sort";   // sort state for the current table
+  const DK = () => MODE === "hl" ? "hlDir" : "dir";
   const app = document.getElementById("app");
   const tip = document.getElementById("tip");
 
@@ -42,7 +48,9 @@
   const ordinal = (n) => { const v = n % 100; return n + (["th", "st", "nd", "rd"][(v - 20) % 10] || ["th", "st", "nd", "rd"][v] || "th"); };
   const fmtDate = (iso, opts) => iso ? new Date(iso.length === 10 ? iso + "T12:00:00" : iso)
       .toLocaleDateString(undefined, opts || { month: "short", day: "numeric", year: "numeric" }) : "—";
-  const statsOf = (p, win = S.win, env = S.env) => (p.stats[env] || {})[win] || null;
+  const statsOf = (p, win = S.win, env = S.env) => MODE === "hl" ? ((p.hl || {})[S.hlw] || null) : (p.stats[env] || {})[win] || null;
+  const hlWeekLabel = (w) => w.key === "all" ? "All weeks" : `Week ${w.n}`;
+  const hlScope = () => { const w = hlWeeks().find((x) => x.key === S.hlw); return w ? `week ${w.n} (${fmtDate(w.date, { month: "short", day: "numeric" })})` : "all weeks"; };
   const isLow = (st) => st.n < D.min_swings && !st.bb;
   const fromSheet = (m) => m.source === "batted_balls";
   const ranked = (m) => m.direction !== "none";
@@ -89,15 +97,27 @@
 
   // ------------------------------------------------------------------ board
   function visibleMetrics() {
-    return S.stat === "peak" ? D.metrics.filter(ranked) : D.metrics;
+    const base = MODE === "hl" ? HL().metrics : D.metrics;
+    return S.stat === "peak" ? base.filter(ranked) : base;
+  }
+
+  function setNav() {
+    for (const a of document.querySelectorAll("#nav a")) a.setAttribute("aria-current", a.dataset.mode === MODE ? "page" : "false");
   }
 
   function renderBoard() {
+    MODE = "board"; setNav();
     document.title = D.site_title;
+    boardControls(renderBoard);
+  }
+
+  /** Controls + legend + table card, shared by the leaderboard and the Hit League page. */
+  function boardControls(again, extra) {
     const ms = visibleMetrics();
-    if (!["name", "grad", "wclass", "n"].includes(S.sort) && !ms.some((m) => m.key === S.sort)) {
-      S.sort = ms[0].key; S.dir = -1;
+    if (!["name", "grad", "wclass", "n", "bb"].includes(S[SK()]) && !ms.some((m) => m.key === S[SK()])) {
+      S[SK()] = ms[0].key; S[DK()] = -1;
     }
+    const hl = MODE === "hl";
 
     const searchInput = h("input", { type: "search", placeholder: "Search your name…", value: S.q,
       list: "names", autocomplete: "off", "aria-label": "Search players",
@@ -108,12 +128,13 @@
     const searchIcon = s("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2.2, "stroke-linecap": "round" },
       s("circle", { cx: 11, cy: 11, r: 7 }), s("path", { d: "M20 20l-3.5-3.5" }));
 
-    const rerender = () => { save(); renderBoard(); };
+    const rerender = () => { save(); again(); };
     const controls = h("div", { class: "controls" },
       h("div", { class: "search" }, searchIcon, searchInput, datalist),
-      seg(winOpts(), S.win, (v) => { S.win = v; rerender(); }, "Time window"),
+      hl ? seg([["all", "All weeks"], ...hlWeeks().map((w) => [w.key, `Wk ${w.n}`])], S.hlw, (v) => { S.hlw = v; rerender(); }, "Week")
+        : seg(winOpts(), S.win, (v) => { S.win = v; rerender(); }, "Time window"),
       seg([["avg", "Average"], ["peak", "Peak"]], S.stat, (v) => { S.stat = v; rerender(); }, "Statistic"),
-      envSelect((v) => { S.env = v; rerender(); }),
+      hl ? null : envSelect((v) => { S.env = v; rerender(); }),
       D.grad_classes.length ? select("Grad class", [["", "All"], ...D.grad_classes.map((g) => [String(g), String(g)])], S.grad, (v) => { S.grad = v; rerender(); }) : null,
       D.weight_classes.length ? select("Weight class", [["", "All"], ...D.weight_classes.map((w) => [w, w])], S.wclass, (v) => { S.wclass = v; rerender(); }) : null,
       D.min_swings > 1 ? h("label", { class: "ctl" }, h("input", { type: "checkbox", checked: S.showLow, onchange: (e) => { S.showLow = e.target.checked; rerender(); } }),
@@ -123,9 +144,10 @@
       h("span", { class: "scale", "aria-hidden": "true" }, h("em", {}, "Bottom"), ["q1", "q2", "q3", "q4", "q5"].map((q) => h("span", { style: `background:var(--${q})` })), h("em", {}, "Top")),
       h("span", {}, "Shading = percentile among the players shown: red = top 20%, navy = bottom 20%."),
       h("span", {}, S.stat === "peak" ? "Peak = best single swing." : "Angle metrics (°) aren't shaded — there's no single best value."),
-      D.min_swings > 1 ? h("span", {}, `Ranked players need ${D.min_swings}+ swings (${winLabel()}).`) : null);
+      hl ? h("span", {}, "Avg EV and Max EV include every Hit League batted ball, 0s included.") : null,
+      D.min_swings > 1 ? h("span", {}, `Ranked players need ${D.min_swings}+ swings (${hl ? hlScope() : winLabel()}).`) : null);
 
-    app.replaceChildren(controls, legend, h("div", { class: "table-card", id: "tablecard" }));
+    app.replaceChildren(controls, legend, h("div", { class: "table-card", id: "tablecard" }), ...(extra || []));
     drawTable();
     if (S.q) { const i = app.querySelector(".search input"); i.focus(); i.setSelectionRange(S.q.length, S.q.length); }
   }
@@ -151,7 +173,8 @@
 
     // rank by the sort column (only for ranked metrics)
     const rankOf = new Map();
-    const sm = M[S.sort];
+    const sk = SK(), dk = DK();
+    const sm = M[S[sk]];
     if (sm && ranked(sm)) {
       const better = sm.direction === "lower" ? 1 : -1;
       const order = qualified.filter((p) => statsOf(p)[st][sm.key] != null)
@@ -161,8 +184,9 @@
     }
 
     let rows = inGroup.filter((p) => q ? p.name.toLowerCase().includes(q) : (S.showLow || !isLow(statsOf(p))));
-    const key = (p) => S.sort === "name" ? p.name.toLowerCase() : S.sort === "grad" ? p.grad
-      : S.sort === "wclass" ? (p.wclass ? D.weight_classes.indexOf(p.wclass) : null) : S.sort === "n" ? statsOf(p).n : statsOf(p)[st][S.sort];
+    const key = (p) => S[sk] === "name" ? p.name.toLowerCase() : S[sk] === "grad" ? p.grad
+      : S[sk] === "wclass" ? (p.wclass ? D.weight_classes.indexOf(p.wclass) : null) : S[sk] === "n" ? statsOf(p).n
+      : S[sk] === "bb" ? (statsOf(p).bb || 0) : statsOf(p)[st][S[sk]];
     rows.sort((a, b) => {
       const la = isLow(statsOf(a)), lb = isLow(statsOf(b));
       if (la !== lb) return la ? 1 : -1;
@@ -170,22 +194,23 @@
       if (ka == null && kb == null) return a.name.localeCompare(b.name);
       if (ka == null) return 1;
       if (kb == null) return -1;
-      return (ka < kb ? -1 : ka > kb ? 1 : 0) * S.dir || a.name.localeCompare(b.name);
+      return (ka < kb ? -1 : ka > kb ? 1 : 0) * S[dk] || a.name.localeCompare(b.name);
     });
 
     const th = (k, label, unit, cls, title) => {
-      const active = S.sort === k;
-      return h("th", { class: cls, scope: "col", title, "aria-sort": active ? (S.dir < 0 ? "descending" : "ascending") : null },
+      const active = S[sk] === k;
+      return h("th", { class: cls, scope: "col", title, "aria-sort": active ? (S[dk] < 0 ? "descending" : "ascending") : null },
         h("button", { type: "button", onclick: () => {
-          if (S.sort === k) S.dir = -S.dir;
-          else { S.sort = k; const m = M[k]; S.dir = k === "name" || k === "wclass" || (m && m.direction === "lower") || k === "grad" ? 1 : -1; }
+          if (S[sk] === k) S[dk] = -S[dk];
+          else { S[sk] = k; const m = M[k]; S[dk] = k === "name" || k === "wclass" || (m && m.direction === "lower") || k === "grad" ? 1 : -1; }
           save(); drawTable();
-        } }, h("span", { class: "arrow" }, active ? (S.dir < 0 ? "▼" : "▲") : ""), label, unit ? h("span", { class: "unit" }, unit) : null));
+        } }, h("span", { class: "arrow" }, active ? (S[dk] < 0 ? "▼" : "▲") : ""), label, unit ? h("span", { class: "unit" }, unit) : null));
     };
     const head = h("tr", {},
       h("th", { class: "l", scope: "col" }, "#"),
       th("name", "Player", null, "l sticky"),
       th("n", "Swings", null, ""),
+      MODE === "hl" ? th("bb", "Batted balls", null, "", "Hit League batted balls from the sheet") : null,
       ms.map((m) => th(m.key, m.short, m.unit || " ", "", `${m.label}${m.unit ? " (" + m.unit + ")" : ""}` +
         (m.direction === "lower" ? " — lower is better" : m.direction === "none" ? " — not ranked" : "") + (m.note ? ". " + m.note : ""))),
       D.grad_classes.length ? th("grad", "Grad", null, "opt meta-first") : null,
@@ -198,13 +223,14 @@
         h("td", { class: "rank l" }, rankOf.get(p.id) || ""),
         h("td", { class: "name l sticky" }, h("a", { href: "#/p/" + p.id }, p.name), low ? h("span", { class: "tag" }, "few swings") : null),
         h("td", { class: "dim" }, stt.n),
+        MODE === "hl" ? h("td", { class: "dim" }, stt.bb || 0) : null,
         ms.map((m) => {
           const v = stt[st][m.key];
           const pc = !low && ranked(m) ? percentile(v, pools[m.key], m.direction) : null;
-          const td = h("td", { class: [bin(pc), S.sort === m.key ? "sorted" : ""].join(" ").trim() || null }, fmt(v, m));
+          const td = h("td", { class: [bin(pc), S[sk] === m.key ? "sorted" : ""].join(" ").trim() || null }, fmt(v, m));
           if (v != null) td.addEventListener("pointermove", (e) => showTip(e,
             h("b", {}, fmt(v, m) + unitStr(m)),
-            h("span", { class: "k" }, `${p.name} · ${m.label} ${st === "peak" ? "peak" : "avg"}`),
+            h("span", { class: "k" }, `${p.name} · ${m.label}${fromSheet(m) ? "" : st === "peak" ? " peak" : " avg"}`),
             pc != null ? `${ordinal(pc)} percentile of ${pools[m.key].length} players` : (low ? `Fewer than ${D.min_swings} swings — not ranked` : "Not ranked")));
           td.addEventListener("pointerleave", hideTip);
           return td;
@@ -215,7 +241,101 @@
 
     const table = h("table", { class: "board" }, h("thead", {}, head), h("tbody", {}, body));
     card.replaceChildren(rows.length ? table : h("p", { class: "empty" },
-      q ? `No player matching “${S.q}” has swings ${S.win !== "overall" || S.env !== "all" ? "in " + scopeLabel() : "recorded"}.` : "No players match these filters."));
+      MODE === "hl" ? (q ? `No player matching “${S.q}” has Hit League data in ${hlScope()}.` : "No players match these filters.")
+      : q ? `No player matching “${S.q}” has swings ${S.win !== "overall" || S.env !== "all" ? "in " + scopeLabel() : "recorded"}.` : "No players match these filters."));
+    if (MODE === "hl") drawEvWeeks();
+  }
+
+  // ------------------------------------------------------------------ hit league
+  function renderHitLeague() {
+    MODE = "hl"; setNav();
+    document.title = `Hit League · ${D.site_title}`;
+    const L = HL();
+    if (!L || !L.weeks.length) {
+      app.replaceChildren(h("div", { class: "card" }, h("h3", {}, "Hit League"),
+        h("p", { class: "empty" }, L && L.start_date ? `Hit League starts ${fmtDate(L.start_date, { weekday: "long", month: "long", day: "numeric" })}. Results show up here after that day's Blast upload and exit velocities are in.`
+          : "Hit League isn't set up yet (hit_league in config/settings.json).")));
+      return;
+    }
+    if (S.hlw !== "all" && !L.weeks.some((w) => w.key === S.hlw)) S.hlw = "all";
+    const intro = h("div", { class: "hl-intro" }, h("h2", {}, "Hit League"),
+      h("p", { class: "sub" }, `Fridays since ${fmtDate(L.start_date, { month: "short", day: "numeric" })} · ${L.weeks.length} week${L.weeks.length === 1 ? "" : "s"}: `,
+        L.weeks.flatMap((w, i) => [i ? ", " : "", h("b", {}, `Wk ${w.n}`), " " + fmtDate(w.date, { month: "short", day: "numeric" })])));
+    app.replaceChildren(intro);
+    const evCard = h("div", { class: "card", id: "evweeks" });
+    boardControls(renderHitLeague, [evCard]);
+    app.prepend(intro);
+  }
+
+  /** Exit velocity by week: Avg EV and Max EV for every Hit League week side by side. */
+  function drawEvWeeks() {
+    const card = document.getElementById("evweeks");
+    if (!card) return;
+    const weeks = hlWeeks();
+    const ems = ["avg_ev", "max_ev"].filter((k) => HL().metrics.some((m) => m.key === k)).map((k) => M[k]);
+    if (!ems.length) { card.replaceChildren(h("h3", {}, "Exit velocity by week"), h("p", { class: "empty" }, "No Hit League exit velocities yet.")); return; }
+    const q = S.q.trim().toLowerCase();
+    const wk = (p, w) => (p.hl || {})[w.key] || null;
+    const val = (p, k, w) => { const s = wk(p, w); return s ? s.avg[k] : null; };
+    const inGroup = D.players.filter((p) => p.hl && weeks.some((w) => ems.some((m) => val(p, m.key, w) != null))
+      && (!S.grad || String(p.grad) === S.grad) && (!S.wclass || p.wclass === S.wclass));
+    const cols = ems.flatMap((m) => weeks.map((w) => ({ m, w, id: `${m.key}:${w.key}` })));
+    if (!cols.some((c) => c.id === S.evSort)) { S.evSort = `max_ev:${weeks[weeks.length - 1].key}`; S.evDir = -1; if (!cols.some((c) => c.id === S.evSort)) S.evSort = cols[0].id; }
+    const pools = Object.fromEntries(cols.map((c) => [c.id, inGroup.map((p) => val(p, c.m.key, c.w)).filter((v) => v != null)]));
+    const sc = cols.find((c) => c.id === S.evSort);
+    let rows = inGroup.filter((p) => !q || p.name.toLowerCase().includes(q));
+    rows.sort((a, b) => {
+      const ka = val(a, sc.m.key, sc.w), kb = val(b, sc.m.key, sc.w);
+      if (ka == null && kb == null) return a.name.localeCompare(b.name);
+      if (ka == null) return 1;
+      if (kb == null) return -1;
+      return (ka - kb) * S.evDir || a.name.localeCompare(b.name);
+    });
+    const thBtn = (c) => {
+      const active = S.evSort === c.id;
+      return h("th", { scope: "col", class: c.w === weeks[0] ? "grp-first" : null, title: `${c.m.label}, week ${c.w.n} (${fmtDate(c.w.date)})`, "aria-sort": active ? (S.evDir < 0 ? "descending" : "ascending") : null },
+        h("button", { type: "button", onclick: () => { if (active) S.evDir = -S.evDir; else { S.evSort = c.id; S.evDir = -1; } save(); drawEvWeeks(); } },
+          h("span", { class: "arrow" }, active ? (S.evDir < 0 ? "▼" : "▲") : ""), `Wk ${c.w.n}`, h("span", { class: "unit" }, fmtDate(c.w.date, { month: "short", day: "numeric" }))));
+    };
+    const head1 = h("tr", {}, h("th", { class: "l sticky", rowspan: 2, scope: "col" }, "Player"),
+      ems.map((m) => h("th", { colspan: weeks.length, scope: "colgroup", class: "grp grp-first" }, `${m.short} (${m.unit})`)));
+    const head2 = h("tr", {}, cols.map(thBtn));
+    const body = rows.map((p) => h("tr", {},
+      h("td", { class: "name l sticky" }, h("a", { href: "#/p/" + p.id }, p.name)),
+      cols.map((c) => {
+        const v = val(p, c.m.key, c.w);
+        const pc = percentile(v, pools[c.id], "higher");
+        const s = wk(p, c.w);
+        const td = h("td", { class: [bin(pc), c.w === weeks[0] ? "grp-first" : "", S.evSort === c.id ? "sorted" : ""].join(" ").trim() || null }, fmt(v, c.m));
+        if (v != null) td.addEventListener("pointermove", (e) => showTip(e, h("b", {}, fmt(v, c.m) + unitStr(c.m)),
+          h("span", { class: "k" }, `${p.name} · ${c.m.label} · week ${c.w.n}`),
+          `${s.bb} batted ball${s.bb === 1 ? "" : "s"}` + (pc != null ? ` · ${ordinal(pc)} percentile of ${pools[c.id].length}` : "")));
+        td.addEventListener("pointerleave", hideTip);
+        return td;
+      })));
+    card.replaceChildren(h("h3", {}, "Exit velocity by week"),
+      h("p", { class: "sub" }, "Every batted ball counts, 0s included. Click a week to sort; shading is percentile within that week."),
+      h("div", { class: "table-scroll" }, rows.length ? h("table", { class: "board evweeks" }, h("thead", {}, head1, head2), h("tbody", {}, body))
+        : h("p", { class: "empty" }, "No players match these filters.")));
+  }
+
+  /** Player page: that player's Hit League week by week, plus the overall tally. */
+  function hlPlayerCard(p) {
+    const L = HL();
+    if (!L || !p.hl) return null;
+    const ms = L.metrics;
+    const weeks = L.weeks.filter((w) => p.hl[w.key]);
+    const row = (label, sub, s, cls) => h("tr", { class: cls },
+      h("td", { class: "l sticky name" }, label, sub ? h("span", { class: "unit" }, sub) : null),
+      h("td", { class: "dim" }, s.n), h("td", { class: "dim" }, s.bb || 0),
+      ms.map((m) => h("td", {}, fmt(s.avg[m.key], m))));
+    return h("div", { class: "card hl-player" }, h("h3", {}, "Hit League"),
+      h("p", { class: "sub" }, "Blast numbers are averages of that day's swings. EV and distance use every batted ball, 0s included."),
+      h("div", { class: "table-scroll" }, h("table", { class: "board" },
+        h("thead", {}, h("tr", {}, h("th", { class: "l sticky", scope: "col" }, "Week"), h("th", { scope: "col" }, "Swings"), h("th", { scope: "col" }, "Batted balls"),
+          ms.map((m) => h("th", { scope: "col", title: m.label + (m.note ? ". " + m.note : "") }, m.short, h("span", { class: "unit" }, m.unit || " "))))),
+        h("tbody", {}, weeks.map((w) => row(`Week ${w.n}`, fmtDate(w.date, { month: "short", day: "numeric" }), p.hl[w.key])),
+          p.hl.all ? row("Overall", null, p.hl.all, "total") : null))));
   }
 
   // ------------------------------------------------------------------ player
@@ -226,6 +346,7 @@
 
   function renderPlayer(id) {
     const p = D.players.find((x) => x.id === id);
+    MODE = "player"; setNav();
     if (!p) { app.replaceChildren(h("a", { class: "back", href: "#/" }, "← All players"), h("p", { class: "empty" }, "Player not found.")); return; }
     document.title = `${p.name} · ${D.site_title}`;
     if ((S.cmp === "grad" && !p.grad) || (S.cmp === "wclass" && !p.wclass)) S.cmp = "all";
@@ -281,9 +402,11 @@
           h("div", { class: "strip" }, strip(p, others, m)));
       }
       parts.push(h("div", { class: "card" }, h("h3", {}, `Metrics · ${scopeLabel()}`), h("p", { class: "sub" }, sub), grid));
+      parts.push(hlPlayerCard(p));
       parts.push(trendCard(p, others));
     }
-    app.replaceChildren(...parts);
+    if (!st) parts.push(hlPlayerCard(p));
+    app.replaceChildren(...parts.filter(Boolean));
     drawTrend();
   }
 
@@ -405,6 +528,7 @@
     hideTip();
     const m = location.hash.match(/^#\/p\/([^/?]+)/);
     if (m) { renderPlayer(decodeURIComponent(m[1])); window.scrollTo(0, 0); }
+    else if (/^#\/hit-league/.test(location.hash)) renderHitLeague();
     else renderBoard();
   }
 
@@ -416,7 +540,7 @@
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((data) => {
       D = data;
-      M = Object.fromEntries(D.metrics.map((m) => [m.key, m]));
+      M = Object.fromEntries([...(D.hit_league ? D.hit_league.metrics : []), ...D.metrics].map((m) => [m.key, m]));
       if (!D.environments || !D.environments.some((e) => e.key === S.env)) S.env = "all";
       if (!D.windows.some((w) => w.key === S.win)) S.win = S.win === "recent" && D.windows.some((w) => w.key === "d30") ? "d30" : "overall";
       document.getElementById("title").textContent = D.site_title;

@@ -102,6 +102,16 @@ Each swing starts at 80 (a perfect 90°/90°) and loses 2 points per degree of "
 
 The result is floored at 20. A player's number is the average of their per-swing scores, so consistency counts. Examples: 90/90 → 80, 100/90 → 77, 90/82 → 79, 104/85 → 68, 110/90 → 51, 90/75 → 71, 110/85 → 41. All the numbers are adjustable under `connection_score` in `config/settings.json`.
 
+## Hit League (Fridays)
+
+The **Hit League** tab (`#/hit-league`) is a page just for Friday Hit League. Settings are under `hit_league` in `config/settings.json`.
+
+- **Which data counts.** For Blast, every swing on a Friday from `start_date` (Dec 11, 2026) on counts, because Blast has no Hit League tag. These swings get the same swing filters as the rest of the site; set `apply_swing_filters` to `false` to keep every swing. For the sheet, a row counts when its Environment (column E) is **Hit League**. Every batted ball is kept, 0s and mishits included.
+- **Weeks.** Week 1 is the first Friday with data. Each Friday played after that is the next week, so a skipped Friday (Christmas, say) doesn't leave a gap.
+- **Standings table.** This has the same controls as the leaderboard: search, Average / Peak, grad class and weight class. In place of the time window there's a week picker (All weeks = the overall tally, then Wk 1, Wk 2 …). Avg EV, Max EV and Max Dist sit next to bat speed.
+- **Exit velocity by week.** Avg EV and Max EV for every week side by side. Click a week to sort by it.
+- **Player pages** get a Hit League card with that player's numbers week by week, plus an overall row.
+
 ## Max EV and Max Distance (Google Sheet)
 
 The **Max EV** and **Max Dist** columns come from the team's batted-ball Google Sheet (columns: date, player, exit velocity, distance). The sheet is published to the web as CSV. Its link is under `batted_balls.url` in `config/settings.json`, and each site rebuild (nightly, or after any upload or settings change) downloads the latest copy to `data/batted_balls.csv`. To refresh right away after editing the sheet, use **Actions → Nightly refresh → Run workflow**. Google can take up to about 5 minutes to update a published sheet.

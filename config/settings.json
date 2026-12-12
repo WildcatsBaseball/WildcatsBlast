@@ -378,5 +378,12 @@
       ]
     },
     "_tab": "Sheet1 (gid=0). To use a different tab, change gid= to that tab's id (the number after #gid= in the sheet's address bar)."
+  },
+  "hit_league": {
+    "_about": "Friday Hit League page. Blast swings count if they're on the league weekday; sheet rows count if their Environment is sheet_environment. Weeks are numbered by the Fridays actually played, starting at start_date (a skipped Friday doesn't leave a gap).",
+    "start_date": "2026-12-11",
+    "weekday": "Friday",
+    "sheet_environment": "Hit League",
+    "apply_swing_filters": true
   }
 }

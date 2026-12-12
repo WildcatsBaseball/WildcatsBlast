@@ -477,6 +477,68 @@ def weekly(swings: list[dict], metrics: list[dict]) -> dict:
     return res
 
 
+# --------------------------------------------------------------------------- hit league (Fridays)
+
+WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+HL_SHEET_METRICS = [
+    {"key": "avg_ev", "label": "Average Exit Velocity", "short": "Avg EV", "unit": "mph", "direction": "higher",
+     "decimals": 1, "source": "batted_balls", "note": "Average of every Hit League batted ball, 0s included"},
+    {"key": "max_ev", "label": "Max Exit Velocity", "short": "Max EV", "unit": "mph", "direction": "higher",
+     "decimals": 1, "source": "batted_balls", "note": "Best Hit League exit velocity"},
+    {"key": "max_dist", "label": "Max Distance", "short": "Max Dist", "unit": "ft", "direction": "higher",
+     "decimals": 0, "source": "batted_balls", "note": "Longest Hit League distance"},
+]
+
+
+class HitLeague:
+    """Which swings and batted balls belong to the Friday Hit League, and which week each is in.
+
+    Blast has no Hit League tag, so every swing on the league weekday (from start_date on) counts.
+    Sheet rows count when their Environment is sheet_environment; a row dated off the weekday is
+    filed under that week's league day. Weeks are numbered by the league days actually played, so a
+    skipped Friday doesn't leave a gap.
+    """
+
+    def __init__(self, cfg: dict):
+        hl = cfg.get("hit_league") or {}
+        self.on = bool(hl.get("start_date"))
+        self.start = date.fromisoformat(hl["start_date"]) if self.on else None
+        wd = str(hl.get("weekday", "friday")).strip().lower()
+        self.weekday = WEEKDAYS.index(wd) if wd in WEEKDAYS else int(wd)
+        self.sheet_env = env_key(hl.get("sheet_environment", "hit league"))
+        self.apply_filters = bool(hl.get("apply_swing_filters", True))
+
+    def swing_day(self, dt: str) -> str | None:
+        if not self.on:
+            return None
+        d = date.fromisoformat(dt[:10])
+        return d.isoformat() if d.weekday() == self.weekday and d >= self.start else None
+
+    def ball_day(self, b: dict) -> str | None:
+        if not self.on or b.get("env") != self.sheet_env:
+            return None
+        d = date.fromisoformat(b["date"])
+        d -= timedelta(days=(d.weekday() - self.weekday) % 7)
+        return d.isoformat() if d >= self.start else None
+
+
+def hit_league_summary(swings: list[dict], balls: list[dict], metrics: list[dict], peak_method: str) -> dict | None:
+    """Blast averages/peaks for the swings plus Avg EV / Max EV / Max Distance for the batted balls.
+    Every batted ball counts, including 0s and mishits."""
+    if not swings and not balls:
+        return None
+    out = summarize(swings, metrics, peak_method) or {"n": 0, "last": None, "avg": {}, "peak": {}}
+    evs = [b["max_ev"] for b in balls if b.get("max_ev") is not None]
+    dists = [b["max_dist"] for b in balls if b.get("max_dist") is not None]
+    sheet = {"avg_ev": round(mean(evs), 2) if evs else None, "max_ev": max(evs) if evs else None,
+             "max_dist": max(dists) if dists else None}
+    for k, v in sheet.items():
+        if v is not None:
+            out["avg"][k] = out["peak"][k] = v
+    out["bb"] = len(balls)
+    return out
+
+
 # --------------------------------------------------------------------------- main
 
 def main() -> None:
@@ -523,6 +585,8 @@ def main() -> None:
     # (they stay in data/swings.csv, so changing the threshold needs no re-upload).
     filters = cfg.get("swing_filters", {})
     filtered_out = 0
+    league = HitLeague(cfg)
+    hl_raw: dict[int, list[dict]] = defaultdict(list)  # Hit League swings before swing_filters
     for s in swings.values():
         row = mapping[s.get("user_id") or norm_name(s["player"])]
         if row is None or (row.get("active") or "yes").lower() in INACTIVE:
@@ -533,6 +597,8 @@ def main() -> None:
         if "connection_score" in parsed:
             parsed["connection_score"] = connection_score(parsed.get("early_conn"), parsed.get("conn_impact"),
                                                           cfg.get("connection_score", {}))
+        if league.swing_day(parsed["datetime"]):
+            hl_raw[id(row)].append(parsed)
         if any(parsed.get(k) is not None and (parsed[k] < f.get("min", float("-inf")) or parsed[k] > f.get("max", float("inf")))
                for k, f in filters.items()):
             filtered_out += 1
@@ -564,6 +630,30 @@ def main() -> None:
                    and any(b.get(m["key"]) is not None for lst in bb_by.values() for b in lst))]
     row_of.update(bb_rows)
     peak_method = cfg.get("peak_method", "max")
+
+    # Hit League: {rid: [(league day, swing)]}, {rid: [(league day, batted ball)]}
+    hl_sw: dict[int, list[tuple[str, dict]]] = defaultdict(list)
+    hl_bb: dict[int, list[tuple[str, dict]]] = defaultdict(list)
+    for rid, lst in (groups.items() if league.apply_filters else hl_raw.items()):
+        for s in lst:
+            day = league.swing_day(s["datetime"])
+            if day:
+                hl_sw[rid].append((day, s))
+    for rid, lst in bb_by.items():
+        for b in lst:
+            day = league.ball_day(b)
+            if day:
+                hl_bb[rid].append((day, b))
+    hl_days = sorted({d for src in (hl_sw, hl_bb) for lst in src.values() for d, _ in lst})
+    hl_week = {d: i + 1 for i, d in enumerate(hl_days)}
+    blast_present = [m for m in present if not m.get("source")]
+    hl_sheet_present = [m for m in HL_SHEET_METRICS
+                        if any(b.get(m["key"].replace("avg_", "max_")) is not None for lst in hl_bb.values() for _, b in lst)]
+    hl_metrics = [m for m in blast_present if m["key"] == "bat_speed"] + hl_sheet_present \
+        + [m for m in blast_present if m["key"] != "bat_speed"]
+    if league.on:
+        log(f"Hit League: {len(hl_days)} week(s) {hl_days}, "
+            f"{sum(len(v) for v in hl_sw.values())} swings, {sum(len(v) for v in hl_bb.values())} batted balls")
 
     env_counts: dict[str, int] = defaultdict(int)
     for lst in groups.values():
@@ -597,6 +687,15 @@ def main() -> None:
             for env, sub in bb_by_env(bb_by[rid]).items():
                 add_batted_balls(players[-1]["stats"].setdefault(env, {}), sub, cutoffs)
             players[-1]["trend_bb"] = {env: weekly_batted_balls(sub) for env, sub in bb_by_env(bb_by[rid]).items()}
+        if rid in hl_sw or rid in hl_bb:
+            sw, bb = hl_sw.get(rid, []), hl_bb.get(rid, [])
+            hl = {"all": hit_league_summary([s for _, s in sw], [b for _, b in bb], blast_present, peak_method)}
+            for d, n in hl_week.items():
+                summ = hit_league_summary([s for x, s in sw if x == d], [b for x, b in bb if x == d],
+                                          blast_present, peak_method)
+                if summ:
+                    hl[f"w{n}"] = summ
+            players[-1]["hl"] = hl
     players.sort(key=lambda p: norm_name(p["name"]))
 
     out = {
@@ -617,6 +716,12 @@ def main() -> None:
         "weight_classes": [c["name"] for c in cfg.get("weight_classes", [])
                            if any(p["wclass"] == c["name"] for p in players)],
         "weight_class_ranges": {c["name"]: weight_range_label(c) for c in cfg.get("weight_classes", [])},
+        "hit_league": {
+            "weeks": [{"key": f"w{n}", "n": n, "date": d} for d, n in hl_week.items()],
+            "metrics": [{k: m[k] for k in ("key", "label", "short", "unit", "direction", "decimals", "note", "source") if k in m}
+                        for m in hl_metrics],
+            "start_date": league.start.isoformat() if league.on else None,
+        } if league.on else None,
         "players": players,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
