@@ -384,6 +384,6 @@
     "start_date": "2026-12-11",
     "weekday": "Friday",
     "sheet_environment": "Hit League",
-    "apply_swing_filters": true
+    "apply_swing_filters": false
   }
 }

@@ -106,7 +106,7 @@ The result is floored at 20. A player's number is the average of their per-swing
 
 The **Hit League** tab (`#/hit-league`) is a page just for Friday Hit League. Settings are under `hit_league` in `config/settings.json`.
 
-- **Which data counts.** For Blast, every swing on a Friday from `start_date` (Dec 11, 2026) on counts, because Blast has no Hit League tag. These swings get the same swing filters as the rest of the site; set `apply_swing_filters` to `false` to keep every swing. For the sheet, a row counts when its Environment (column E) is **Hit League**. Every batted ball is kept, 0s and mishits included.
+- **Which data counts.** For Blast, every swing on a Friday from `start_date` (Dec 11, 2026) on counts, because Blast has no Hit League tag. Every Friday swing counts: the site's swing filters are not applied here (`apply_swing_filters: false`). For the sheet, a row counts when its Environment (column E) is **Hit League**. Every batted ball is kept, 0s and mishits included.
 - **Weeks.** Week 1 is the first Friday with data. Each Friday played after that is the next week, so a skipped Friday (Christmas, say) doesn't leave a gap.
 - **Standings table.** This has the same controls as the leaderboard: search, Average / Peak, grad class and weight class. In place of the time window there's a week picker (All weeks = the overall tally, then Wk 1, Wk 2 …). Avg EV, Max EV and Max Dist sit next to bat speed.
 - **Exit velocity by week.** Avg EV and Max EV for every week side by side. Click a week to sort by it.
