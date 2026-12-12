@@ -187,3 +187,4 @@ table.evweeks th.grp { text-align: center; }
 table.evweeks .grp-first { border-left: 2px solid var(--grid); }
 table.board tr.total td { font-weight: 600; border-top: 2px solid var(--grid); }
 .hl-player .unit { display: block; color: var(--muted); font-weight: 400; font-size: 0.78rem; }
+.hl-intro h2 { margin-bottom: 12px; }

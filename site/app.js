@@ -255,9 +255,7 @@
       return;
     }
     if (S.hlw !== "all" && !L.weeks.some((w) => w.key === S.hlw)) S.hlw = "all";
-    const intro = h("div", { class: "hl-intro" }, h("h2", {}, "Hit League"),
-      h("p", { class: "sub" }, `Fridays since ${fmtDate(L.start_date, { month: "short", day: "numeric" })} · ${L.weeks.length} week${L.weeks.length === 1 ? "" : "s"}: `,
-        L.weeks.flatMap((w, i) => [i ? ", " : "", h("b", {}, `Wk ${w.n}`), " " + fmtDate(w.date, { month: "short", day: "numeric" })])));
+    const intro = h("div", { class: "hl-intro" }, h("h2", {}, "Hit League"));
     app.replaceChildren(intro);
     const evCard = h("div", { class: "card", id: "evweeks" });
     boardControls(renderHitLeague, [evCard]);
