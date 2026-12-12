@@ -142,9 +142,8 @@
 
     const legend = h("div", { class: "legend" },
       h("span", { class: "scale", "aria-hidden": "true" }, h("em", {}, "Bottom"), ["q1", "q2", "q3", "q4", "q5"].map((q) => h("span", { style: `background:var(--${q})` })), h("em", {}, "Top")),
-      h("span", {}, "Shading = percentile among the players shown: red = top 20%, navy = bottom 20%."),
-      h("span", {}, S.stat === "peak" ? "Peak = best single swing." : "Angle metrics (°) aren't shaded — there's no single best value."),
-      hl ? h("span", {}, "Avg EV and Max EV include every Hit League batted ball, 0s included.") : null,
+      hl ? null : h("span", {}, "Shading = percentile among the players shown: red = top 20%, navy = bottom 20%."),
+      hl ? null : h("span", {}, S.stat === "peak" ? "Peak = best single swing." : "Angle metrics (°) aren't shaded — there's no single best value."),
       D.min_swings > 1 ? h("span", {}, `Ranked players need ${D.min_swings}+ swings (${hl ? hlScope() : winLabel()}).`) : null);
 
     app.replaceChildren(controls, legend, h("div", { class: "table-card", id: "tablecard" }), ...(extra || []));
