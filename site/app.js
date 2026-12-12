@@ -326,7 +326,7 @@
       h("td", { class: "l sticky name" }, label, sub ? h("span", { class: "unit" }, sub) : null),
       ms.map((m) => h("td", {}, fmt(s.avg[m.key], m))));
     return h("div", { class: "card hl-player" }, h("h3", {}, "Hit League"),
-      h("p", { class: "sub" }, "Blast numbers are averages of that day's swings. EV and distance use every batted ball, 0s included."),
+      h("p", { class: "sub" }, "Blast numbers are averages of that day's swings. EV uses every batted ball, 0s included."),
       h("div", { class: "table-scroll" }, h("table", { class: "board" },
         h("thead", {}, h("tr", {}, h("th", { class: "l sticky", scope: "col" }, "Week"),
           ms.map((m) => h("th", { scope: "col", title: m.label + (m.note ? ". " + m.note : "") }, m.short, h("span", { class: "unit" }, m.unit || " "))))),
